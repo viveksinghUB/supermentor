@@ -1,0 +1,253 @@
+import type { TopicPack } from "../types";
+import { asUnit, follow, mcq, repair, short } from "./helpers";
+import { OPEN_PACKS } from "./open";
+
+function extra(
+  input: Partial<TopicPack> & {
+    id: string;
+    chapter: number;
+    chapterName: string;
+    topic: string;
+    vizKind: string;
+    examTip: string;
+    mcqs: TopicPack["mcqs"];
+    repairs: TopicPack["repairs"];
+    followUps: TopicPack["followUps"];
+    unitTest: TopicPack["unitTest"];
+    why?: string;
+    how?: string;
+    beats?: TopicPack["beats"];
+  },
+): TopicPack {
+  return {
+    id: input.id,
+    classLevel: 9,
+    subject: "Science",
+    chapter: input.chapter,
+    chapterName: input.chapterName,
+    topic: input.topic,
+    depth: "open",
+    examTip: input.examTip,
+    vizKind: input.vizKind,
+    beats: input.beats ?? [
+      { title: "Why this idea matters", viz: "overview", text: input.why ?? "" },
+      { title: "How it works", viz: "detail", text: input.how ?? "" },
+    ],
+    mcqs: input.mcqs,
+    repairs: input.repairs,
+    followUps: input.followUps,
+    unitTest: input.unitTest,
+  };
+}
+
+export const OPEN_PACKS_B: TopicPack[] = [
+  extra({
+    id: "c9-07",
+    classLevel: 9,
+    subject: "Science",
+    chapter: 7,
+    chapterName: "Work, Energy, and Simple Machines",
+    topic: "Work, energy, and power",
+    depth: "open",
+    vizKind: "motion",
+    examTip: "Write W = Fs when force and displacement are in the same direction, and give the unit joule.",
+    beats: [
+      { title: "Why work needs displacement", viz: "overview", text: "In science, work is done when a force moves an object. Holding a heavy bag without moving it is tiring, but the displacement is zero, so the work done by that holding force is zero.\n\nWhy this definition? It lets us connect force with the energy transferred." },
+      { title: "Energy and power", viz: "detail", text: "Kinetic energy is energy of motion: KE = ½mv². Potential energy can be stored by height: PE = mgh.\n\nPower is the rate of doing work: P = W/t. The unit is the watt. A simple machine, such as a lever or pulley, changes the size or direction of a force. It does not create energy." },
+    ],
+    mcqs: [
+      mcq("o907a", "work", "Work is done when:", ["Force acts but there is no displacement", "Force causes displacement", "Only mass is present", "Time passes"], 1, "Work needs force and displacement."),
+      mcq("o907b", "work", "The SI unit of work is:", ["Newton", "Joule", "Watt", "Pascal"], 1, "Work and energy are measured in joules."),
+      mcq("o907c", "energy", "Kinetic energy depends on:", ["Mass and speed", "Only colour", "Only height", "Only time"], 0, "KE = ½mv²."),
+      mcq("o907d", "energy", "Power is:", ["Work times time", "Work per unit time", "Force only", "Mass only"], 1, "P = W/t."),
+      mcq("o907e", "energy", "A simple machine:", ["Creates energy", "Changes force or its direction", "Stops energy conservation", "Has no use"], 1, "Machines make work convenient. They do not create energy."),
+    ],
+    repairs: [repair("work", "Work and energy", "detail", "No displacement means no work by that force.", "W = Fs when force and displacement are parallel. Energy is the capacity to do work.", mcq("o907r", "work", "If displacement is zero, work is:", ["Maximum", "Zero", "Infinite", "Equal to force"], 1, "Work = force × displacement."))],
+    followUps: [follow(["work", "joule", "power", "kinetic", "lever"], "detail", "Work is force times displacement. Kinetic energy is ½mv². Power is work per unit time.")],
+    unitTest: asUnit([
+      mcq("o907u1", "work", "1 joule equals:", ["1 N m", "1 N/m", "1 W", "1 kg"], 0, "Work = force × distance."),
+      mcq("o907u2", "energy", "Potential energy of a raised object is:", ["½mv²", "mgh", "Fs only", "ma"], 1, "PE = mgh."),
+      mcq("o907u3", "energy", "The SI unit of power is:", ["Joule", "Watt", "Newton", "Ohm"], 1, "Power is measured in watts."),
+      mcq("o907u4", "energy", "Commercial unit of energy is:", ["Joule", "Kilowatt hour", "Watt", "Newton"], 1, "Electrical energy is billed in kilowatt hours."),
+      mcq("o907u5", "work", "Work is a:", ["Vector", "Scalar", "Force", "Velocity"], 1, "Work has magnitude and sign, but it is treated as a scalar."),
+      mcq("o907u6", "energy", "If speed doubles, kinetic energy becomes:", ["Double", "Four times", "Half", "Same"], 1, "KE depends on the square of speed."),
+      mcq("o907u7", "energy", "A pulley is a:", ["Simple machine", "Unit of energy", "Type of force", "Form of heat"], 0, "A pulley changes the direction of force."),
+      mcq("o907u8", "energy", "Energy can be:", ["Created from nothing", "Changed from one form to another", "Destroyed completely", "Measured only in newtons"], 1, "Energy is conserved and can change form."),
+      short("o907u9", "work", "Write the formula for work when force and displacement are in the same direction.", ["w = fs", "w=fs", "w = f s", "work = force x displacement"], "Work equals force times displacement."),
+      short("o907u10", "energy", "Name the SI unit of energy.", ["joule", "j"], "Energy is measured in joules."),
+    ]),
+  }),
+  extra({
+    id: "c9-09",
+    classLevel: 9,
+    subject: "Science",
+    chapter: 9,
+    chapterName: "Atomic Foundations of Matter",
+    topic: "Elements, compounds, and formulae",
+    depth: "open",
+    vizKind: "atom",
+    examTip: "Write the symbol, valency, and formula. Check that the formula is the simplest whole-number ratio.",
+    beats: [
+      { title: "Why formulae use valency", viz: "overview", text: "An element is made of one kind of atom. A compound is made of two or more elements combined in a fixed ratio.\n\nWhy a fixed ratio? Atoms combine according to their combining capacity, called valency. Water is H2O, not a random mixture of hydrogen and oxygen." },
+      { title: "Writing a formula", viz: "detail", text: "Write the symbols, write the valencies, and criss-cross the numbers. Calcium has valency 2 and chlorine has valency 1, so calcium chloride is CaCl2.\n\nA molecule is the smallest unit of an element or compound that can exist independently. A mole is a counting unit: 6.022 × 10^23 particles." },
+    ],
+    mcqs: [
+      mcq("o909a", "formula", "Valency is:", ["Mass of an atom", "Combining capacity of an atom", "Number of neutrons", "Boiling point"], 1, "Valency is combining capacity."),
+      mcq("o909b", "formula", "The formula of water is:", ["HO", "H2O", "H2O2", "HO2"], 1, "Two hydrogen atoms combine with one oxygen atom."),
+      mcq("o909c", "formula", "A compound has:", ["Variable composition", "Fixed composition", "Only one element", "No chemical formula"], 1, "Compounds combine in a fixed ratio."),
+      mcq("o909d", "mole", "One mole contains:", ["6.022 × 10^23 particles", "100 particles", "12 particles", "1 particle"], 0, "That number is Avogadro’s number."),
+      mcq("o909e", "formula", "The formula of calcium chloride is:", ["CaCl", "CaCl2", "Ca2Cl", "Ca2Cl2"], 1, "Calcium valency 2 and chlorine valency 1 give CaCl2."),
+    ],
+    repairs: [repair("formula", "Valency and formulae", "detail", "Criss-cross valencies to write the formula.", "Write symbols, write valencies, cross them over, and simplify.", mcq("o909r", "formula", "Magnesium oxide is:", ["MgO", "Mg2O", "MgO2", "Mg2O2"], 0, "Both valencies are 2, so the simplest formula is MgO."))],
+    followUps: [follow(["valency", "formula", "mole", "compound"], "detail", "Valency is combining capacity. Cross the valencies to write a formula. A mole counts 6.022 × 10^23 particles.")],
+    unitTest: asUnit([
+      mcq("o909u1", "formula", "Sodium chloride is:", ["NaCl", "NaCl2", "Na2Cl", "Na2Cl2"], 0, "Both ions have valency 1."),
+      mcq("o909u2", "formula", "An element cannot be:", ["Broken into simpler substances by ordinary chemistry", "An atom", "A metal", "A non-metal"], 0, "Elements are the simplest chemical substances."),
+      mcq("o909u3", "mole", "Molar mass of water is:", ["18 g", "2 g", "16 g", "1 g"], 0, "2 + 16 = 18 g per mole."),
+      mcq("o909u4", "formula", "The atomicity of oxygen gas is:", ["1", "2", "3", "8"], 1, "Oxygen gas is O2."),
+      mcq("o909u5", "formula", "Aluminium oxide is:", ["AlO", "Al2O3", "Al3O2", "AlO2"], 1, "Aluminium valency 3 and oxygen valency 2 give Al2O3."),
+      mcq("o909u6", "formula", "A molecule of ozone is:", ["O", "O2", "O3", "O4"], 2, "Ozone is O3."),
+      mcq("o909u7", "mole", "Mole is a unit of:", ["Amount of substance", "Force", "Current", "Temperature"], 0, "The mole counts particles."),
+      mcq("o909u8", "formula", "Symbols are used because they:", ["Are shorter and internationally understood", "Change every year", "Hide the element", "Replace valency"], 0, "Chemical symbols are a common language."),
+      short("o909u9", "formula", "Write the formula of carbon dioxide.", ["co2", "CO2"], "One carbon atom combines with two oxygen atoms."),
+      short("o909u10", "formula", "Name the combining capacity of an element.", ["valency", "valence"], "Valency is the combining capacity."),
+    ]),
+  }),
+  extra({
+    id: "c9-10",
+    classLevel: 9,
+    subject: "Science",
+    chapter: 10,
+    chapterName: "Sound Waves: Characteristics and Applications",
+    topic: "Sound waves",
+    vizKind: "generic",
+    examTip: "Write v = fλ with units. State that sound needs a medium and cannot travel through vacuum.",
+    why: "Sound is produced by vibration. We hear it because the vibration travels through a medium to the ear.\n\nWhy no sound on the moon? There is no air to carry the wave. Sound is a mechanical wave.",
+    how: "Frequency is the number of vibrations per second, in hertz. Amplitude is linked to loudness. Pitch depends on frequency.\n\nSpeed v = fλ. An echo is reflected sound. Ultrasound is sound above 20,000 Hz.",
+    mcqs: [
+      mcq("o910a", "wave", "Sound needs:", ["Vacuum", "A material medium", "Only light", "Only empty space"], 1, "Sound cannot travel through vacuum."),
+      mcq("o910b", "wave", "SI unit of frequency is:", ["Metre", "Hertz", "Second", "Decibel"], 1, "Frequency is measured in hertz."),
+      mcq("o910c", "wave", "Pitch depends mainly on:", ["Amplitude", "Frequency", "Speed of light", "Mass of the listener"], 1, "Higher frequency means higher pitch."),
+      mcq("o910d", "wave", "Loudness depends mainly on:", ["Frequency", "Amplitude", "Wavelength only", "Colour"], 1, "Larger amplitude means louder sound."),
+      mcq("o910e", "wave", "An echo is:", ["Absorbed sound", "Reflected sound", "Sound in vacuum", "Light"], 1, "Echo is reflection of sound."),
+    ],
+    repairs: [repair("wave", "Sound needs a medium", "overview", "Sound cannot travel through vacuum.", "Sound is a mechanical wave. Frequency sets pitch. Amplitude sets loudness.", mcq("o910r", "wave", "Sound travels fastest in:", ["Gas", "Liquid", "Solid", "Vacuum"], 2, "Particles are closest in a solid, so sound travels fastest there."))],
+    followUps: [follow(["echo", "pitch", "loud", "vacuum", "ultrasound"], "detail", "Sound needs a medium. Frequency decides pitch. Amplitude decides loudness. v = fλ.")],
+    unitTest: asUnit([
+      mcq("o910u1", "wave", "Sound is produced by:", ["Stationary objects only", "Vibrating objects", "Light", "Vacuum"], 1, "Vibration produces sound."),
+      mcq("o910u2", "wave", "The relation between speed, frequency, and wavelength is:", ["v = f/λ", "v = fλ", "v = f + λ", "v = λ/f"], 1, "Speed equals frequency times wavelength."),
+      mcq("o910u3", "wave", "Ultrasound frequency is:", ["Below 20 Hz", "Above 20,000 Hz", "Exactly 20 Hz", "Zero"], 1, "Ultrasound is above the audible range."),
+      mcq("o910u4", "wave", "The audible range for a young person is about:", ["2 Hz to 20 Hz", "20 Hz to 20,000 Hz", "Only 1000 Hz", "Above light frequency"], 1, "Human hearing is roughly 20 Hz to 20 kHz."),
+      mcq("o910u5", "wave", "SONAR uses:", ["Light only", "Ultrasound", "X-rays only", "Vacuum"], 1, "SONAR uses reflected ultrasound."),
+      mcq("o910u6", "wave", "Time for a distinct echo is at least about:", ["0.1 s", "1 s", "10 s", "0.001 s"], 0, "The ear needs about 0.1 s to separate a sound from its echo."),
+      mcq("o910u7", "wave", "Sound waves in air are:", ["Transverse only", "Longitudinal", "Electromagnetic", "Stationary light"], 1, "Sound in air is longitudinal."),
+      mcq("o910u8", "wave", "Amplitude is related to:", ["Pitch", "Loudness", "Colour", "Temperature only"], 1, "Loudness depends on amplitude."),
+      short("o910u9", "wave", "Write the wave formula linking speed, frequency, and wavelength.", ["v = f lambda", "v = fλ", "v=fλ", "v = f * lambda"], "Speed equals frequency times wavelength."),
+      short("o910u10", "wave", "Name the SI unit of frequency.", ["hertz", "hz"], "Frequency is measured in hertz."),
+    ]),
+  }),
+  extra({
+    id: "c9-11",
+    classLevel: 9,
+    subject: "Science",
+    chapter: 11,
+    chapterName: "Reproduction: How Life Continues",
+    topic: "Why organisms reproduce",
+    depth: "open",
+    vizKind: "cell",
+    examTip: "Name the type of reproduction, one example, and one advantage. Draw a labelled flower if asked.",
+    why: "Reproduction makes new individuals so a species continues. It is not needed for the survival of one organism, but it is needed for the species.\n\nWhy variation matters: offspring that differ slightly may survive a change in the environment.",
+    how: "Asexual reproduction needs one parent. Binary fission in Amoeba, budding in Hydra, and vegetative propagation in plants are examples.\n\nSexual reproduction needs two parents and produces variation. In flowering plants, pollination is followed by fertilisation.",
+    mcqs: [
+      mcq("o911a", "repro", "Reproduction is needed mainly for:", ["Survival of the individual only", "Continuity of the species", "Stopping growth", "Making soil"], 1, "Reproduction continues the species."),
+      mcq("o911b", "asex", "Amoeba reproduces by:", ["Budding", "Binary fission", "Spore formation only", "Seeds"], 1, "Amoeba divides by binary fission."),
+      mcq("o911c", "asex", "Hydra reproduces by:", ["Binary fission", "Budding", "Fragmentation only", "Pollination"], 1, "Hydra shows budding."),
+      mcq("o911d", "sex", "Variation is greater in:", ["Asexual reproduction", "Sexual reproduction", "Only binary fission", "Only budding"], 1, "Sexual reproduction mixes genetic material."),
+      mcq("o911e", "sex", "Transfer of pollen to the stigma is:", ["Fertilisation", "Pollination", "Germination", "Budding"], 1, "Pollination is the transfer of pollen."),
+    ],
+    repairs: [repair("asex", "Asexual reproduction", "detail", "One parent, little variation.", "Asexual reproduction produces offspring quickly from one parent. Binary fission and budding are examples.", mcq("o911r", "asex", "Vegetative propagation is:", ["Sexual reproduction", "Asexual reproduction", "Only pollination", "Only seed formation"], 1, "A new plant grows from a vegetative part."))],
+    followUps: [follow(["fission", "budding", "pollinat", "variation"], "detail", "Asexual reproduction uses one parent. Sexual reproduction produces more variation. Pollination is transfer of pollen.")],
+    unitTest: asUnit([
+      mcq("o911u1", "repro", "DNA copying is important in reproduction because it:", ["Stops inheritance", "Passes traits to offspring", "Removes variation always", "Destroys cells"], 1, "DNA carries inherited information."),
+      mcq("o911u2", "asex", "Planaria can reproduce by:", ["Regeneration", "Only seeds", "Only flowers", "Only binary fission like Amoeba always"], 0, "Planaria shows regeneration."),
+      mcq("o911u3", "asex", "Rhizopus reproduces by:", ["Spore formation", "Seeds", "Budding only", "Pollination"], 0, "Bread mould forms spores."),
+      mcq("o911u4", "sex", "The male part of a flower is the:", ["Carpel", "Stamen", "Sepal", "Petal"], 1, "Stamen is the male part."),
+      mcq("o911u5", "sex", "The female part of a flower is the:", ["Stamen", "Carpel", "Anther", "Filament"], 1, "Carpel is the female part."),
+      mcq("o911u6", "sex", "Fusion of gametes is:", ["Pollination", "Fertilisation", "Germination", "Budding"], 1, "Fertilisation is fusion of gametes."),
+      mcq("o911u7", "asex", "Potato is grown from:", ["Eyes on the tuber", "Only flowers", "Only spores", "Only fission"], 0, "Potato tubers are used for vegetative propagation."),
+      mcq("o911u8", "repro", "Variation helps a species to:", ["Survive a changing environment", "Stop reproduction", "Avoid DNA", "Become identical always"], 0, "Variation can help survival."),
+      short("o911u9", "sex", "Name the transfer of pollen from anther to stigma.", ["pollination"], "Pollination is transfer of pollen to the stigma."),
+      short("o911u10", "asex", "Name the asexual method used by Amoeba.", ["binary fission", "fission"], "Amoeba divides by binary fission."),
+    ]),
+  }),
+  extra({
+    id: "c9-12",
+    classLevel: 9,
+    subject: "Science",
+    chapter: 12,
+    chapterName: "Patterns in Life: Diversity and Classification",
+    topic: "Classification of living things",
+    depth: "open",
+    vizKind: "generic",
+    examTip: "Write the group, one characteristic, and one example. Use the binomial name with the genus capitalised.",
+    why: "There are millions of kinds of organisms. Classification puts them into groups so we can study them.\n\nWhy a scientific name? Local names differ. A binomial name, such as Homo sapiens, is understood worldwide.",
+    how: "Whittaker’s five kingdoms are Monera, Protista, Fungi, Plantae, and Animalia.\n\nPlants and animals are further divided. Vertebrates have a backbone. The hierarchy goes from kingdom to species. Species is the basic unit.",
+    mcqs: [
+      mcq("o912a", "class", "The basic unit of classification is:", ["Kingdom", "Species", "Phylum", "Genus"], 1, "Species is the basic unit."),
+      mcq("o912b", "class", "Binomial name of humans is:", ["Homo sapiens", "Panthera leo", "Mangifera indica", "Felis"], 0, "Humans are Homo sapiens."),
+      mcq("o912c", "kingdom", "Bacteria belong to:", ["Monera", "Fungi", "Plantae", "Animalia"], 0, "Bacteria are in Monera."),
+      mcq("o912d", "kingdom", "Mushrooms belong to:", ["Protista", "Fungi", "Monera", "Animalia"], 1, "Mushrooms are fungi."),
+      mcq("o912e", "class", "Animals with a backbone are:", ["Invertebrates", "Vertebrates", "Monera", "Fungi"], 1, "Vertebrates have a backbone."),
+    ],
+    repairs: [repair("class", "Binomial names", "detail", "Genus starts with a capital letter; species does not.", "The scientific name has two parts. Homo sapiens is the binomial for humans.", mcq("o912r", "class", "In a binomial, the first word is the:", ["Species", "Genus", "Kingdom", "Family"], 1, "The first word is the genus."))],
+    followUps: [follow(["kingdom", "species", "binomial", "monera", "fungi"], "detail", "Five kingdoms: Monera, Protista, Fungi, Plantae, Animalia. Species is the basic unit. Binomial names have genus and species.")],
+    unitTest: asUnit([
+      mcq("o912u1", "class", "Classification helps us to:", ["Study diversity in an organised way", "Stop naming organisms", "Remove variation", "Avoid characteristics"], 0, "Groups make study possible."),
+      mcq("o912u2", "kingdom", "Amoeba belongs to:", ["Monera", "Protista", "Fungi", "Plantae"], 1, "Amoeba is a protist."),
+      mcq("o912u3", "kingdom", "Green plants belong to:", ["Animalia", "Plantae", "Monera", "Fungi"], 1, "Plants are in Plantae."),
+      mcq("o912u4", "class", "The scientific name is written with genus:", ["In small letters", "Starting with a capital letter", "Omitted", "After the species always in capitals"], 1, "Genus begins with a capital letter."),
+      mcq("o912u5", "class", "Tiger is:", ["Panthera tigris", "Homo sapiens", "Mangifera indica", "Felis only"], 0, "The tiger is Panthera tigris."),
+      mcq("o912u6", "kingdom", "Organisms without a true nucleus are:", ["Prokaryotes", "Only mammals", "Only birds", "Only ferns"], 0, "Monera are prokaryotes."),
+      mcq("o912u7", "class", "Thallophyta includes:", ["Algae", "Only mammals", "Only birds", "Only insects"], 0, "Algae are thallophytes."),
+      mcq("o912u8", "class", "Pisces are:", ["Fish", "Birds", "Mammals", "Amphibians"], 0, "Pisces are fishes."),
+      short("o912u9", "class", "Name the basic unit of classification.", ["species"], "Species is the basic unit."),
+      short("o912u10", "kingdom", "Name the kingdom of bacteria.", ["monera"], "Bacteria belong to Monera."),
+    ]),
+  }),
+  extra({
+    id: "c9-13",
+    classLevel: 9,
+    subject: "Science",
+    chapter: 13,
+    chapterName: "Earth as a System: Energy, Matter, and Life",
+    topic: "Cycles of matter",
+    depth: "open",
+    vizKind: "generic",
+    examTip: "Name the cycle, one process that moves the material, and one human effect.",
+    why: "Earth’s materials are limited. Life continues because matter is recycled: water, carbon, nitrogen, and oxygen move through air, water, soil, and living things.\n\nWhy call Earth a system? A change in one part, such as cutting forests, affects other parts.",
+    how: "The water cycle includes evaporation, condensation, and precipitation. Carbon moves by photosynthesis, respiration, and combustion.\n\nNitrogen is fixed by bacteria and lightning, then used by plants. Human activities can disturb these cycles.",
+    mcqs: [
+      mcq("o913a", "cycle", "Water returns to Earth mainly as:", ["Only oxygen", "Precipitation", "Only nitrogen", "Only carbon"], 1, "Rain and snow are precipitation."),
+      mcq("o913b", "cycle", "Plants take carbon dioxide during:", ["Respiration only", "Photosynthesis", "Burning", "Nitrogen fixation only"], 1, "Photosynthesis uses carbon dioxide."),
+      mcq("o913c", "cycle", "Nitrogen fixation converts nitrogen into:", ["Oxygen", "Usable nitrogen compounds", "Carbon dioxide", "Water"], 1, "Fixation makes nitrogen usable."),
+      mcq("o913d", "cycle", "A biogeochemical cycle moves:", ["Only money", "Matter through living and non-living parts", "Only light", "Only sound"], 1, "Matter cycles through the system."),
+      mcq("o913e", "cycle", "Burning fossil fuels adds:", ["Oxygen only", "Carbon dioxide", "Only nitrogen gas", "Only water vapour as the only product"], 1, "Combustion releases carbon dioxide."),
+    ],
+    repairs: [repair("cycle", "Water and carbon cycles", "detail", "Photosynthesis takes in carbon dioxide; respiration and burning release it.", "Matter is recycled. Water evaporates, condenses, and falls as rain. Carbon moves through living things and the air.", mcq("o913r", "cycle", "Evaporation changes water into:", ["Ice", "Water vapour", "Salt", "Oxygen only"], 1, "Evaporation forms water vapour."))],
+    followUps: [follow(["water", "carbon", "nitrogen", "cycle", "evapor"], "detail", "Water, carbon, nitrogen, and oxygen cycle through Earth. Photosynthesis and respiration move carbon.")],
+    unitTest: asUnit([
+      mcq("o913u1", "cycle", "Condensation changes vapour into:", ["Only ice always", "Liquid water", "Oxygen", "Nitrogen"], 1, "Condensation forms liquid droplets."),
+      mcq("o913u2", "cycle", "Respiration releases:", ["Oxygen", "Carbon dioxide", "Nitrogen only", "Ozone only"], 1, "Respiration releases carbon dioxide."),
+      mcq("o913u3", "cycle", "The ozone layer protects us from:", ["Sound", "Ultraviolet radiation", "Rain", "Soil"], 1, "Ozone absorbs harmful ultraviolet rays."),
+      mcq("o913u4", "cycle", "Nitrogen makes up about:", ["21% of air", "78% of air", "1% of air", "50% of air"], 1, "Air is about 78% nitrogen."),
+      mcq("o913u5", "cycle", "Oxygen in air is about:", ["78%", "21%", "1%", "0.03%"], 1, "Air is about 21% oxygen."),
+      mcq("o913u6", "cycle", "Deforestation can:", ["Increase rainfall always", "Disturb the carbon and water balance", "Stop all cycles forever without other effects", "Create nitrogen"], 1, "Forests take part in carbon and water cycles."),
+      mcq("o913u7", "cycle", "Transpiration is loss of water from:", ["Rocks", "Plants", "Only oceans", "Only animals"], 1, "Plants lose water by transpiration."),
+      mcq("o913u8", "cycle", "The greenhouse effect is linked with:", ["Only sound", "Trapping of heat by certain gases", "Only magnetism", "Only tides"], 1, "Greenhouse gases trap heat."),
+      short("o913u9", "cycle", "Name the process by which plants release water vapour.", ["transpiration"], "Transpiration is loss of water vapour from plants."),
+      short("o913u10", "cycle", "Name the gas plants take in for photosynthesis.", ["carbon dioxide", "co2"], "Photosynthesis uses carbon dioxide."),
+    ]),
+  }),
+];
+
+export const ALL_OPEN_CLASS_9 = [...OPEN_PACKS, ...OPEN_PACKS_B.filter((item) => item.classLevel === 9)];

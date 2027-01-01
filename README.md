@@ -29,4 +29,6 @@ The app runs on any host for Next.js. On Vercel: import the repository, add `NVI
 
 NVIDIA's free key is for testing and evaluation only, under its [API Trial Terms](https://assets.ngc.nvidia.com/products/api-catalog/legal/NVIDIA%20API%20Trial%20Terms%20of%20Service.pdf). Before you open the app to real students, use a paid host for the same kind of model. Set `AI_BASE_URL`, `AI_MODEL` and `AI_API_KEY`, as `.env.example` shows. No code changes.
 
+To share a test copy on Vercel, set Deployment Protection to All Deployments. Then open the deployment, choose Share, and pick "Anyone with the link". Set it back to "Only people with access" to turn the link off.
+
 Request limits are counted in each server's memory. Also set a spending limit with the AI host.

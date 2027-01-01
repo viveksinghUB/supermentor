@@ -91,12 +91,15 @@ export function buildMessages(options: {
 }): Prompt {
   const { pack, state, ask } = options;
   const step = pack.beats[Math.min(Math.max(Math.trunc(state.lessonStep) || 0, 0), pack.beats.length - 1)];
-  const question =
+  const asked =
     ask === "explain"
       ? `Explain the step "${step.title}" in full, in a fresh way, with one everyday example.`
       : ask === "summarize"
         ? "Summarize this chapter as 5 to 7 short points I can revise from, then give one exam tip."
         : options.text;
+  // The app's own questions are in English, which would otherwise pull the answer into English.
+  const readyMade = ask !== "question" || asked.trim() === "Why does this happen?";
+  const question = readyMade ? `${asked} Answer in ${options.hindi ? "Hindi (Devanagari)" : "English"}.` : asked;
 
   return { stable: instructions(pack, options.hindi), student: position(pack, state), messages: toMessages(options.history, question) };
 }

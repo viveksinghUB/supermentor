@@ -93,7 +93,7 @@ function blockAtoms(block: Block, key: string, t: Text): Atom[] {
 /** The whole chapter as a run of atoms: cover, contents, parts, then the revision pages. */
 export function chapterAtoms(chapter: ChapterRef, rich: RichChapter, lang: Lang, next: NextLink[], label?: string): Atom[] {
   const t: Text = (en, hi) => (lang === "hi" ? hi : en);
-  const credit = Boolean(rich.book);
+  const credit = rich.book;
   const name = rich.name ?? chapter.name;
   const subject = rich.subjectName ?? chapter.subject;
   const parts = [...rich.sections.map(({ id, title }) => ({ id, title })), { id: "revise", title: t("Revise", "दोहराइए") }];
@@ -132,10 +132,10 @@ export function chapterAtoms(chapter: ChapterRef, rich: RichChapter, lang: Lang,
               </li>
             ))}
           </ol>
-          {rich.book && (
+          {credit && (
             <p className={styles.source}>
               {t("Written and drawn for this app, following the topics of", "यह पाठ और इसके चित्र इसी ऐप के लिए बनाए गए हैं। विषय-क्रम इस पुस्तक के अनुसार है:")}{" "}
-              <a href={rich.book.url} target="_blank" rel="noreferrer">{rich.book.label}</a>{t(". This is not the NCERT textbook.", "। यह NCERT की पाठ्यपुस्तक नहीं है।")}
+              <a href={credit.url} target="_blank" rel="noreferrer">{credit.label}</a>{t(". This is not the NCERT textbook.", "। यह NCERT की पाठ्यपुस्तक नहीं है।")}
             </p>
           )}
         </nav>

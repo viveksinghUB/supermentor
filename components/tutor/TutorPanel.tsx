@@ -147,7 +147,7 @@ export function TutorPanel({ tutor, onClose }: { tutor: Tutor; onClose?: () => v
           <LineIcon name="up" />
         </button>
       </form>
-      <p className="tutor-note">Your tutor can make mistakes. Leave out names and phone numbers.</p>
+      <p className="tutor-note">Your tutor is an AI and can make mistakes. Leave out names and phone numbers.</p>
     </section>
   );
 }

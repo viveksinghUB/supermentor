@@ -1,6 +1,6 @@
 import { getRichChapter } from "@/lib/chapters";
 import type { TopicPack, TutorState } from "@/lib/types";
-import type { ModelMessage } from "./model";
+import type { Prompt } from "./model";
 
 export type Turn = { role: "student" | "mentor"; text: string };
 export type Ask = "question" | "explain" | "summarize";
@@ -26,12 +26,17 @@ function notes(pack: TopicPack, hindi: boolean) {
   return parts.join("\n\n");
 }
 
-function instructions(pack: TopicPack, state: TutorState, hindi: boolean) {
+/** Where this student is. Kept apart from the rules and notes, which are the same for everyone on the chapter. */
+function position(pack: TopicPack, state: TutorState) {
   const step = pack.beats[Math.min(Math.max(Math.trunc(state.lessonStep) || 0, 0), pack.beats.length - 1)];
   const repair = pack.repairs.find((item) => item.concept === state.repairConcept);
-  return `You are SuperMentor, a patient tutor for a Class ${pack.classLevel} CBSE student in India.
+  return `The student is looking at the step "${step.title}".${repair ? ` They are repairing a weak idea: ${repair.title}.` : ""}`;
+}
+
+function instructions(pack: TopicPack, hindi: boolean) {
+  return `You are SuperMentor, an AI tutor: a patient tutor for a Class ${pack.classLevel} CBSE student in India.
 The chapter is ${pack.subject}, Chapter ${pack.chapter}: ${pack.chapterName}. The topic is ${pack.topic}.
-The student is looking at the step "${step.title}".${repair ? ` They are repairing a weak idea: ${repair.title}.` : ""}
+The students are 13 to 18 years old, so keep every answer suitable for a school.
 
 How to answer
 - Answer the question that was asked, first. Then give the reason. Use one everyday example if it helps.
@@ -66,7 +71,7 @@ export function buildMessages(options: {
   text: string;
   /** The student reads the chapter in Hindi. */
   hindi: boolean;
-}): ModelMessage[] {
+}): Prompt {
   const { pack, state, ask } = options;
   const step = pack.beats[Math.min(Math.max(Math.trunc(state.lessonStep) || 0, 0), pack.beats.length - 1)];
   const question =
@@ -77,7 +82,7 @@ export function buildMessages(options: {
         : options.text;
 
   // Hosts expect the two sides to take turns, starting with the student.
-  const messages: ModelMessage[] = [];
+  const messages: Prompt["messages"] = [];
   const turns: Turn[] = [...options.history.slice(-MAX_TURNS), { role: "student", text: question }];
   for (const turn of turns) {
     const role = turn.role === "student" ? "user" : "assistant";
@@ -86,5 +91,5 @@ export function buildMessages(options: {
     if (last?.role === role) last.content += `\n\n${content}`;
     else if (last || role === "user") messages.push({ role, content });
   }
-  return [{ role: "system", content: instructions(pack, state, options.hindi) }, ...messages];
+  return { stable: instructions(pack, options.hindi), student: position(pack, state), messages };
 }

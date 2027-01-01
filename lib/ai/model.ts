@@ -1,10 +1,18 @@
 /**
- * The only file that talks to the AI service. It runs on the server, so the key never reaches the browser.
+ * The only way to the AI service. It runs on the server, so no key ever reaches the browser.
  *
- * NVIDIA's hosted Nemotron is the default. Any other host with an OpenAI-style
- * chat API works by setting AI_BASE_URL and AI_MODEL, with no code change.
+ * With ANTHROPIC_API_KEY set, Claude answers. Otherwise NVIDIA's hosted Nemotron does, or any
+ * other host with an OpenAI-style chat API that AI_BASE_URL and AI_MODEL name.
  */
-export type ModelMessage = { role: "system" | "user" | "assistant"; content: string };
+import { claudeKey, claudeWords } from "./claude";
+
+export type Prompt = {
+  /** Rules and chapter notes: the same for every student on the chapter. */
+  stable: string;
+  /** Where this student is in the chapter. */
+  student: string;
+  messages: { role: "user" | "assistant"; content: string }[];
+};
 
 const FIRST_WORD_MS = 20_000;
 const WHOLE_ANSWER_MS = 50_000;
@@ -24,12 +32,14 @@ function settings() {
 /** The error as text for the server log, with the key taken out. Some errors quote the request headers. */
 export function safeError(error: unknown) {
   const text = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
-  const key = settings()?.key;
-  return (key ? text.replaceAll(key, "[key]") : text).replace(/Bearer\s[^"]*/g, "Bearer [key]");
+  const keys = [claudeKey(), settings()?.key].filter((key) => key);
+  return keys
+    .reduce<string>((safe, key) => safe.replaceAll(key as string, "[key]"), text)
+    .replace(/Bearer\s[^"]*/g, "Bearer [key]");
 }
 
 export function aiReady() {
-  return settings() !== null;
+  return claudeKey() !== "" || settings() !== null;
 }
 
 /** Pulls the text out of a server-sent event stream. Hidden reasoning is skipped. */
@@ -62,43 +72,45 @@ async function* readEvents(body: ReadableStream<Uint8Array>): AsyncGenerator<str
   }
 }
 
+async function* nemotronWords(prompt: Prompt, signal: AbortSignal): AsyncGenerator<string> {
+  const config = settings();
+  if (!config) throw new Error("No AI key is set");
+  const response = await fetch(config.url, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${config.key}`,
+      "Content-Type": "application/json",
+      Accept: "text/event-stream",
+    },
+    body: JSON.stringify({
+      model: config.model,
+      messages: [{ role: "system", content: `${prompt.stable}\n\n${prompt.student}` }, ...prompt.messages],
+      temperature: 0.4,
+      max_tokens: MAX_TOKENS,
+      stream: true,
+      // Nemotron thinks at length by default. A student is waiting, and the notes are in the prompt.
+      reasoning_effort: "none",
+    }),
+    signal,
+    cache: "no-store",
+  });
+  if (!response.ok || !response.body) {
+    const detail = (await response.text().catch(() => "")).slice(0, 300);
+    throw new Error(`The AI service answered ${response.status}: ${detail}`);
+  }
+  yield* readEvents(response.body);
+}
+
 /**
  * Starts an answer. Resolves once the first words have arrived, so that the
  * caller can still fall back to the chapter notes if the service is down or busy.
  */
-export async function startAnswer(messages: ModelMessage[], signal: AbortSignal): Promise<AsyncGenerator<string>> {
-  const config = settings();
-  if (!config) throw new Error("No AI key is set");
-
+export async function startAnswer(prompt: Prompt, signal: AbortSignal): Promise<AsyncGenerator<string>> {
   const stop = new AbortController();
   const firstWord = setTimeout(() => stop.abort(new Error("The AI service was too slow to start")), FIRST_WORD_MS);
   const all = AbortSignal.any([signal, stop.signal, AbortSignal.timeout(WHOLE_ANSWER_MS)]);
-
+  const words = claudeKey() ? claudeWords(prompt, all) : nemotronWords(prompt, all);
   try {
-    const response = await fetch(config.url, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${config.key}`,
-        "Content-Type": "application/json",
-        Accept: "text/event-stream",
-      },
-      body: JSON.stringify({
-        model: config.model,
-        messages,
-        temperature: 0.4,
-        max_tokens: MAX_TOKENS,
-        stream: true,
-        // Nemotron thinks at length by default. A student is waiting, and the notes are in the prompt.
-        reasoning_effort: "none",
-      }),
-      signal: all,
-      cache: "no-store",
-    });
-    if (!response.ok || !response.body) {
-      const detail = (await response.text().catch(() => "")).slice(0, 300);
-      throw new Error(`The AI service answered ${response.status}: ${detail}`);
-    }
-    const words = readEvents(response.body);
     const first = await words.next();
     if (first.done) throw new Error("The AI service sent an empty answer");
     return (async function* () {

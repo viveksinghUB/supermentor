@@ -4,14 +4,17 @@
  * keep their own count, so a large launch needs a shared store as well.
  */
 const WINDOW_MS = 60_000;
+const GUESS_MS = 10 * WINDOW_MS;
+const DAY_MS = 86_400_000;
+const today = { from: 0, answers: 0 };
 const hits = new Map<string, number[]>();
 
-function take(key: string, limit: number) {
+function take(key: string, limit: number, windowMs = WINDOW_MS) {
   const now = Date.now();
   if (hits.size > 5000) {
-    for (const [name, times] of hits) if (now - (times.at(-1) ?? 0) > WINDOW_MS) hits.delete(name);
+    for (const [name, times] of hits) if (now - (times.at(-1) ?? 0) > GUESS_MS) hits.delete(name);
   }
-  const recent = (hits.get(key) ?? []).filter((time) => now - time < WINDOW_MS);
+  const recent = (hits.get(key) ?? []).filter((time) => now - time < windowMs);
   const allowed = recent.length < limit;
   if (allowed) recent.push(now);
   hits.set(key, recent);
@@ -29,8 +32,22 @@ export function allowTurn(visitor: string) {
   return take(`turn:${visitor}`, 300);
 }
 
+/** Tries at the access code. The limit leaves room for a class behind one address to sign in together. */
+export function allowGuess(visitor: string) {
+  return take(`guess:${visitor}`, 20, GUESS_MS);
+}
+
+/** Every AI answer costs money, so a shared link gets a daily cap as well. */
+function takeToday() {
+  const now = Date.now();
+  if (now - today.from > DAY_MS) Object.assign(today, { from: now, answers: 0 });
+  if (today.answers >= (Number(process.env.AI_ANSWERS_PER_DAY) || 300)) return false;
+  today.answers += 1;
+  return true;
+}
+
 /** NVIDIA's free key allows about 40 requests a minute for the whole app, so the default stays below that. */
 export function allowAi(visitor: string) {
   const whole = Number(process.env.AI_REQUESTS_PER_MINUTE) || 36;
-  return take(`ai:${visitor}`, Math.max(1, Math.ceil(whole * 0.6))) && take("ai", whole);
+  return take(`ai:${visitor}`, Math.max(1, Math.ceil(whole * 0.6))) && take("ai", whole) && takeToday();
 }

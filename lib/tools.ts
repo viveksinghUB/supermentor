@@ -43,7 +43,7 @@ export const TOOLS: Tool[] = [
     id: "breakdown",
     name: "Problem breakdown",
     short: "Solve hard sums one part at a time",
-    long: "Class 12 maths and physics problems cut into small parts, with similar ones to practise.",
+    long: "Hard problems cut into small parts, with similar ones to practise. Add your own too.",
     group: "learn",
     page: "/breakdown",
   },

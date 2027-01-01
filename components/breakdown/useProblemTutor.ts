@@ -3,10 +3,11 @@
 import { useRef, useState } from "react";
 import { readLines } from "@/lib/ai/lines";
 import type { BreakdownAsk, Place } from "@/lib/breakdown/ask";
+import type { Problem } from "@/lib/breakdown/types";
 import type { ChatMessage } from "@/lib/types";
 
 /** The conversation about one problem. */
-export function useProblemTutor(problemId: string) {
+export function useProblemTutor(problem: Problem) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [busy, setBusy] = useState(false);
   const count = useRef(0);
@@ -31,7 +32,8 @@ export function useProblemTutor(problemId: string) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          problemId,
+          problemId: problem.id,
+          own: problem.own ? problem : undefined,
           ask,
           ...place,
           text: ask === "question" ? label : "",

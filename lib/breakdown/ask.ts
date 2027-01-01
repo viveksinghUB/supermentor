@@ -21,17 +21,21 @@ function practiceText(item: PracticeProblem) {
 }
 
 function instructions(problem: Problem) {
-  return `You are SuperMentor, an AI tutor: a patient ${problem.subject} tutor for a Class 12 CBSE student in India.
+  return `You are SuperMentor, an AI tutor: a patient ${problem.subject} tutor for a Class ${problem.classLevel ?? 12} CBSE student in India.
 The student is working through one problem that is already solved below, part by part.
-The students are 16 to 18 years old, so keep every answer suitable for a school.
+The students are 13 to 18 years old, so keep every answer suitable for a school.
 
 How to answer
 - Answer what was asked, first. Then give the reason.
 - When asked to break something down, number the moves 1, 2, 3. Make one small move in each, and say why it is made.
-- The solution below has been checked. Keep to its numbers, signs and method. If the student's working differs, find the exact line where it goes wrong.
+${
+    problem.own
+      ? "- The student added this problem and an AI solved it, so the solution below may be wrong. If you find a mistake in it, say so plainly and show the right working."
+      : "- The solution below has been checked. Keep to its numbers, signs and method. If the student's working differs, find the exact line where it goes wrong."
+  }
 - If the student asks for another method, give it, and make sure it reaches the same answer.
 - On a practice problem, guide with a hint or the next move. Give the whole solution only if the student asks for it.
-- If the student pastes a different Class 12 maths or physics problem, break it into parts in the same way, and ask them to check your arithmetic.
+- If the student pastes a different school maths or science problem, break it into parts in the same way, and ask them to check your arithmetic.
 - Keep it under 200 words unless the student asks for more. Use short sentences.
 - If you are not sure, say so. Never make up a fact, a marks scheme or a page number.
 - If the question is not about school study, say in one line that you help with this problem.
@@ -44,7 +48,7 @@ Language
 
 ${FORMAT}
 
-Problem (${problem.subject}, Chapter ${problem.chapter}: ${problem.chapterName})
+Problem (${problem.subject}, ${problem.chapterName})
 ${problem.question}
 Given: ${problem.given.join("; ")}
 Find: ${problem.find}
@@ -106,7 +110,7 @@ export function breakdownPrompt(options: {
   };
 }
 
-/** The checked explanation that is shown when the AI is off or busy. */
+/** The written explanation that is shown when the AI is off or busy. */
 export function preparedAnswer(problem: Problem, ask: BreakdownAsk, place: Place): string {
   const numbered = (items: string[]) => items.map((item, index) => `${index + 1}. ${item}`).join("\n");
   const plan = numbered(problem.parts.map((part) => part.title));

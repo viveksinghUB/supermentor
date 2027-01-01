@@ -12,11 +12,16 @@ export type Prompt = {
   /** Where this student is in the chapter. */
   student: string;
   messages: { role: "user" | "assistant"; content: string }[];
+  /** Ask for one JSON object of this shape instead of words. */
+  json?: { schema: Record<string, unknown>; effort: "low" | "medium" };
 };
 
 const FIRST_WORD_MS = 20_000;
 const WHOLE_ANSWER_MS = 50_000;
 const MAX_TOKENS = 1200;
+const MAX_JSON_TOKENS = 6000;
+/** Just under the 60 seconds that a route may run. */
+const WHOLE_JSON_MS = 55_000;
 
 function settings() {
   // A key is one word. A label copied along with it, such as "nvidia nvapi-…", is dropped.
@@ -84,9 +89,17 @@ async function* nemotronWords(prompt: Prompt, signal: AbortSignal): AsyncGenerat
     },
     body: JSON.stringify({
       model: config.model,
-      messages: [{ role: "system", content: `${prompt.stable}\n\n${prompt.student}` }, ...prompt.messages],
+      messages: [
+        {
+          role: "system",
+          content: `${prompt.stable}\n\n${prompt.student}${
+            prompt.json ? `\n\nReply with one JSON object and nothing else. Its JSON schema: ${JSON.stringify(prompt.json.schema)}` : ""
+          }`,
+        },
+        ...prompt.messages,
+      ],
       temperature: 0.4,
-      max_tokens: MAX_TOKENS,
+      max_tokens: prompt.json ? MAX_JSON_TOKENS : MAX_TOKENS,
       stream: true,
       // Nemotron thinks at length by default. A student is waiting, and the notes are in the prompt.
       reasoning_effort: "none",
@@ -99,6 +112,14 @@ async function* nemotronWords(prompt: Prompt, signal: AbortSignal): AsyncGenerat
     throw new Error(`The AI service answered ${response.status}: ${detail}`);
   }
   yield* readEvents(response.body);
+}
+
+/** One whole JSON answer. Its shape is not proven, so check it before use. */
+export async function askJson(prompt: Prompt, signal: AbortSignal): Promise<unknown> {
+  const all = AbortSignal.any([signal, AbortSignal.timeout(WHOLE_JSON_MS)]);
+  let text = "";
+  for await (const piece of claudeKey() ? claudeWords(prompt, all) : nemotronWords(prompt, all)) text += piece;
+  return JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));
 }
 
 /**

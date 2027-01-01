@@ -7,6 +7,7 @@ const PALETTE: Record<string, { sky: string; ground: string; ink: string }> = {
   Science: { sky: "#d7efe8", ground: "#1f6f62", ink: "#123f38" },
   Physics: { sky: "#dce6f7", ground: "#2a4578", ink: "#172848" },
   Chemistry: { sky: "#f6e4d6", ground: "#8a4b32", ink: "#4d2818" },
+  Mathematics: { sky: "#fbe3dc", ground: "#c4503f", ink: "#6b2419" },
   Biology: { sky: "#e4efd6", ground: "#3f6a38", ink: "#23401e" },
 };
 
@@ -28,6 +29,12 @@ export function BookCover({ classLevel, subject }: BookCoverProps) {
           <circle cx="78" cy="118" r="6" fill={tone.ground} />
           <circle cx="98" cy="128" r="4" fill={tone.ink} />
         </>
+      ) : subject === "Mathematics" ? (
+        <>
+          <path d="M48 134V58l84 76z" fill="none" stroke={tone.ink} strokeWidth="3" strokeLinejoin="round" />
+          <path d="M48 120h14v14" fill="none" stroke={tone.ink} strokeWidth="2" />
+          <path d="M108 112a26 26 0 0 0-6 22" fill="none" stroke={tone.ground} strokeWidth="3" />
+        </>
       ) : subject === "Biology" ? (
         <>
           <path d="M90 42c28 24 28 62 0 92-28-30-28-68 0-92z" fill="none" stroke={tone.ink} strokeWidth="3" />
@@ -41,10 +48,10 @@ export function BookCover({ classLevel, subject }: BookCoverProps) {
           <circle cx="112" cy="108" r="4" fill={tone.ground} />
         </>
       )}
-      <text x="16" y="198" fill="#f7fbff" fontSize="13" fontFamily="sans-serif">
+      <text x="16" y="198" fill="#f7fbff" fontSize="13">
         Class {classLevel}
       </text>
-      <text x="16" y="222" fill="#ffffff" fontSize="22" fontFamily="sans-serif" fontWeight="700">
+      <text x="16" y="222" fill="#ffffff" fontSize={subject.length > 10 ? 20 : 22} fontWeight="700">
         {subject}
       </text>
     </svg>

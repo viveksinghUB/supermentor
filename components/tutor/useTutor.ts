@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { decideFamiliarity } from "@/lib/decision";
 import { getPack } from "@/lib/packs";
 import { addSession, addWeakSpots, hasTopicSession, markSteady } from "@/lib/progress";
+import { readLines } from "@/lib/ai/lines";
 import type { Ask } from "@/lib/ai/prompt";
 import { initialState } from "@/lib/tutor";
 import type { ChatMessage, Familiarity, TutorReply, TutorState } from "@/lib/types";
@@ -168,9 +169,6 @@ export function useTutor(topicId: string, { repair, path, step, confirm = false,
   /** Shows an AI answer as it is written. */
   async function readAnswer(body: ReadableStream<Uint8Array>) {
     const id = nid();
-    const reader = body.getReader();
-    const decoder = new TextDecoder();
-    let buffer = "";
     let text = "";
     let ended = false;
     const show = () =>
@@ -180,22 +178,16 @@ export function useTutor(topicId: string, { repair, path, step, confirm = false,
           : [...current, { id, role: "mentor", text, ai: true }],
       );
     try {
-      while (!ended) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split("\n");
-        buffer = lines.pop() ?? "";
-        for (const line of lines) {
-          const event = JSON.parse(line) as { reply?: TutorReply; text?: string; done?: boolean };
-          if (event.reply) {
-            setState(event.reply.state);
-            setSuggestions(event.reply.suggestions);
-          }
-          if (event.text) text += event.text;
-          if (event.done) ended = true;
+      for await (const event of readLines<{ reply?: TutorReply; text?: string; done?: boolean }>(body)) {
+        if (event.reply) {
+          setState(event.reply.state);
+          setSuggestions(event.reply.suggestions);
         }
-        if (text) show();
+        if (event.text) {
+          text += event.text;
+          show();
+        }
+        if (event.done) ended = true;
       }
     } catch {
       // Handled below: what has arrived stays on the page.

@@ -9,6 +9,26 @@ export type Ask = "question" | "explain" | "summarize";
 const MAX_TURNS = 8;
 const MAX_TURN_LENGTH = 1500;
 
+/** How every AI answer is laid out, so that components/chapter/Rich.tsx can draw it. */
+export const FORMAT = `Format
+- Plain text only: no headings, tables, LaTeX, code blocks or links.
+- You may use **bold** for a key term, and lines that start with "• " for a list.
+- Write maths with × and ÷, a fraction as [[top|bottom]], a power as x^{2}, a subscript as H_{2}O and a square root as \\r{2}.`;
+
+/** The conversation as AI hosts expect it: the two sides take turns, starting with the student. */
+export function toMessages(history: Turn[], question: string): Prompt["messages"] {
+  const messages: Prompt["messages"] = [];
+  const turns: Turn[] = [...history.slice(-MAX_TURNS), { role: "student", text: question }];
+  for (const turn of turns) {
+    const role = turn.role === "student" ? "user" : "assistant";
+    const content = turn.text.slice(0, turn.role === "student" ? 2000 : MAX_TURN_LENGTH);
+    const last = messages.at(-1);
+    if (last?.role === role) last.content += `\n\n${content}`;
+    else if (last || role === "user") messages.push({ role, content });
+  }
+  return messages;
+}
+
 function notes(pack: TopicPack, hindi: boolean) {
   const rich = getRichChapter(pack.id, hindi ? "hi" : "en");
   const parts = [
@@ -62,10 +82,7 @@ Language
 - The student reads the chapter in ${hindi ? "Hindi" : "English"}. Use that language when you explain a step, summarize, or answer a ready-made question such as "Why does this happen?".
 - In Hindi, use NCERT Hindi terms, with the English term in brackets the first time.
 
-Format
-- Plain text only: no headings, tables, LaTeX, code blocks or links.
-- You may use **bold** for a key term, and lines that start with "• " for a list.
-- Write maths with × and ÷, a fraction as [[top|bottom]], a power as x^{2}, a subscript as H_{2}O and a square root as \\r{2}.
+${FORMAT}
 
 Chapter notes
 ${notes(pack, hindi)}`;
@@ -95,15 +112,5 @@ export function buildMessages(options: {
   const readyMade = ask !== "question" || asked.trim() === "Why does this happen?";
   const question = readyMade ? `${asked} Answer in ${options.hindi ? "Hindi (Devanagari)" : "English"}.` : asked;
 
-  // Hosts expect the two sides to take turns, starting with the student.
-  const messages: Prompt["messages"] = [];
-  const turns: Turn[] = [...options.history.slice(-MAX_TURNS), { role: "student", text: question }];
-  for (const turn of turns) {
-    const role = turn.role === "student" ? "user" : "assistant";
-    const content = turn.text.slice(0, turn.role === "student" ? 2000 : MAX_TURN_LENGTH);
-    const last = messages.at(-1);
-    if (last?.role === role) last.content += `\n\n${content}`;
-    else if (last || role === "user") messages.push({ role, content });
-  }
-  return { stable: instructions(pack, options.hindi), student: position(pack, state), messages };
+  return { stable: instructions(pack, options.hindi), student: position(pack, state), messages: toMessages(options.history, question) };
 }

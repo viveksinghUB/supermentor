@@ -1,53 +1,14 @@
-import { NextResponse } from "next/server";
+import { json, readHistory, streamAnswer } from "@/lib/ai/http";
 import { allowAi, allowTurn, visitorOf } from "@/lib/ai/limits";
 import { aiReady, safeError, startAnswer } from "@/lib/ai/model";
-import { buildMessages, type Ask, type Turn } from "@/lib/ai/prompt";
+import { buildMessages, type Ask } from "@/lib/ai/prompt";
 import { getPack } from "@/lib/packs";
 import { applyStudentTurn, choosePath, explainStep, initialState, summarizeTopic } from "@/lib/tutor";
 import type { Familiarity, TutorReply, TutorState } from "@/lib/types";
 
 export const maxDuration = 60;
 
-const HEADERS = { "Cache-Control": "private, no-store" };
 const BUSY_NOTE = "The AI tutor is busy just now, so this answer comes from the chapter notes.";
-
-function json(body: unknown, status = 200) {
-  return NextResponse.json(body, { status, headers: HEADERS });
-}
-
-function readHistory(value: unknown): Turn[] {
-  if (!Array.isArray(value)) return [];
-  return value.slice(-8).filter(
-    (item): item is Turn =>
-      (item?.role === "student" || item?.role === "mentor") && typeof item.text === "string" && item.text !== "",
-  );
-}
-
-/** One JSON object on each line: the reply first, then pieces of the answer, then how it ended. */
-function stream(reply: TutorReply, words: AsyncGenerator<string>) {
-  const encoder = new TextEncoder();
-  const line = (value: unknown) => encoder.encode(`${JSON.stringify(value)}\n`);
-  return new Response(
-    new ReadableStream({
-      async start(controller) {
-        controller.enqueue(line({ reply: { ...reply, messages: [] } }));
-        try {
-          for await (const text of words) controller.enqueue(line({ text }));
-          controller.enqueue(line({ done: true }));
-        } catch (error) {
-          console.error("AI answer stopped early:", safeError(error));
-          try {
-            controller.enqueue(line({ cut: true }));
-          } catch {
-            return; // The student left the page.
-          }
-        }
-        controller.close();
-      },
-    }),
-    { headers: { ...HEADERS, "Content-Type": "application/x-ndjson; charset=utf-8", "X-Accel-Buffering": "no" } },
-  );
-}
 
 export async function POST(request: Request) {
   // Other websites must not spend this app's AI allowance from their visitors' browsers.
@@ -124,7 +85,7 @@ export async function POST(request: Request) {
       text,
       hindi: body.lang === "hi",
     });
-    return stream(reply, await startAnswer(messages, request.signal));
+    return streamAnswer(await startAnswer(messages, request.signal), { ...reply, messages: [] });
   } catch (error) {
     console.error("AI answer failed:", safeError(error));
     return fromNotes();

@@ -9,6 +9,7 @@ export type ToolId =
   | "bank"
   | "stats"
   | "marking"
+  | "breakdown"
   | "all";
 
 export type Tool = {
@@ -37,6 +38,14 @@ export const TOOLS: Tool[] = [
     short: "Every formula on one page",
     long: "Every formula in the chapter on one page, with units and a solved example.",
     group: "learn",
+  },
+  {
+    id: "breakdown",
+    name: "Problem breakdown",
+    short: "Solve hard sums one part at a time",
+    long: "Hard problems cut into small parts, with similar ones to practise. Add your own too.",
+    group: "learn",
+    page: "/breakdown",
   },
   {
     id: "stats",

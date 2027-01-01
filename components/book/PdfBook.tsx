@@ -131,7 +131,7 @@ export function PdfBook({ chapter, rich, lang }: { chapter: ChapterRef; rich: Ri
               {t("Download the chapter from NCERT's website. It is free.", "NCERT की वेबसाइट से अध्याय डाउनलोड कीजिए। यह मुफ़्त है।")}{" "}
               {file && t(`The file is usually called ${file}.`, `फ़ाइल का नाम आम तौर पर ${file} होता है।`)}
             </p>
-            <a className="btn btn-outline" href={rich.book.url} target="_blank" rel="noreferrer">{t("Open NCERT's page", "NCERT का पेज खोलिए")}</a>
+            {rich.book && <a className="btn btn-outline" href={rich.book.url} target="_blank" rel="noreferrer">{t("Open NCERT's page", "NCERT का पेज खोलिए")}</a>}
           </li>
           <li>
             <p>{t("Choose the PDF. It opens as a book with pages that turn.", "वह PDF चुनिए। वह पन्ने पलटने वाली पुस्तक बनकर खुलेगी।")}</p>
@@ -174,7 +174,7 @@ export function PdfBook({ chapter, rich, lang }: { chapter: ChapterRef; rich: Ri
         }
       </BookStage>
       <p className={styles.note}>
-        {t("Source:", "स्रोत:")} <a href={rich.book.url} target="_blank" rel="noreferrer">{rich.book.label}</a>{t(". © NCERT. This app is not run by NCERT.", "। © NCERT। यह ऐप NCERT का नहीं है।")}{" "}
+        {t("Source:", "स्रोत:")} {rich.book && <a href={rich.book.url} target="_blank" rel="noreferrer">{rich.book.label}</a>}{t(". © NCERT. This app is not run by NCERT.", "। © NCERT। यह ऐप NCERT का नहीं है।")}{" "}
         <button type="button" onClick={forget}>{t("Use another file", "दूसरी फ़ाइल चुनिए")}</button>
       </p>
     </>

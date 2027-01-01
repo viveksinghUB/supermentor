@@ -34,3 +34,7 @@ To share a copy with only some people on Vercel, set Deployment Protection to Al
 To let in only people who have a code, set `ACCESS_CODE`. The server checks it before any page or AI call, and each browser asks once. A new code signs everyone out. A Vercel copy with a Claude key stays shut until the code is set.
 
 Request limits are counted in each server's memory. They slow misuse but are not exact, so also set a spending limit with the AI host.
+
+## Book reader
+
+`/read` opens a chapter as a book with pages that turn. It shows either the app's own chapter, or the official NCERT PDF that the student downloaded and chose. That PDF stays in the student's browser. Do not add NCERT's files to this repository or pass them through the server.

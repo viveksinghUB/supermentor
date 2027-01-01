@@ -11,7 +11,9 @@
 .book { position: absolute; top: 0; perspective: 2400px; }
 .stage:fullscreen .book { top: 1rem; }
 .book:not([data-spread]) { overflow: hidden; border-radius: 10px; }
-.book[data-swipe] { touch-action: pan-y pinch-zoom; }
+/* Set on everything inside too, because a part that scrolls does not take it from the book. Wide tables still slide sideways. */
+.book[data-swipe], .book[data-swipe] * { touch-action: pan-y pinch-zoom; }
+.book[data-swipe] [role="region"], .book[data-swipe] [role="region"] * { touch-action: auto; }
 
 .leaf { position: absolute; top: 0; left: 0; overflow: hidden; background: #fffdf8; backface-visibility: hidden; -webkit-backface-visibility: hidden; transform-origin: left center; }
 .leaf[data-role="waiting"] { visibility: hidden; }
@@ -65,7 +67,7 @@
 .cover p { margin: 0; font-size: 1.05rem; line-height: 1.5; }
 .cover h2 { margin: 0; font-size: clamp(1.8rem, 3.4vw, 2.5rem); }
 .cover small { margin-top: auto; }
-.coverArt { overflow: hidden; border-radius: 12px; background: #fff; color: var(--ink); }
+.coverArt { flex: none; overflow: hidden; border-radius: 12px; background: #fff; color: var(--ink); }
 
 /* PDF pages */
 .pdfPage { display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; background: #fff; }
@@ -90,17 +92,22 @@
 .choice button { min-height: 40px; padding: 0.35rem 0.8rem; border: 0; border-radius: 9px; background: none; color: var(--ink-soft); }
 .choice button[aria-pressed="true"] { background: var(--primary); color: var(--primary-ink); font-weight: 600; }
 
+/* On phones the reader covers the whole screen, menu included, so a page is as tall as it can be. */
 @media (max-width: 860px) {
-  .reader { --chrome: 15rem; padding: 0.75rem; }
-  .bar { flex-wrap: wrap; justify-content: center; gap: 0.4rem 0.6rem; }
-  .bar input { order: 1; flex-basis: 40%; }
-  .bar > span { order: 2; }
-  .barTools { order: 3; }
-  .bar > span { flex: 1; }
-  .bar button:first-child { order: 0; }
-  .bar > button:last-child { order: 1; }
-  .paperBody { margin: 1rem 1rem 0.2rem; }
-  .choice, .head > div:first-of-type { flex: 1 1 100%; }
+  .reader { position: fixed; inset: 0; z-index: 35; display: flex; flex-direction: column; overflow-y: auto; padding: 0.5rem 0.5rem calc(0.5rem + env(safe-area-inset-bottom)); background: var(--surface); }
+  .head { flex: none; gap: 0.45rem 0.6rem; }
+  .head h1 { overflow: hidden; font-size: 1.05rem; text-overflow: ellipsis; white-space: nowrap; }
+  .head p { display: none; }
+  .head > div:first-of-type { flex: 1 1 0; }
+  .choice { order: 1; flex: 1 1 100%; }
   .choice button { flex: 1; }
-  .head > a { display: none; }
+  .stage { flex: 1 0 24rem; height: auto; margin-top: 0.5rem; }
+  .bar { justify-content: space-between; gap: 0.5rem; padding-top: 0.5rem; }
+  .bar input, .fullButton { display: none; }
+  .paperBody { margin: 0.9rem 0.9rem 0.1rem; }
+  .paperBody .atom > figure { margin-inline: 0; }
+  .folio, .measure::after { height: 1.5rem; font-size: 0.8rem; }
+  .cover { gap: 0.8rem; padding: 1.4rem 1.3rem 1rem; }
+  .start { margin: 1.25rem 0.5rem; }
+  .note { flex: none; }
 }

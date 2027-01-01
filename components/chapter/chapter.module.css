@@ -14,6 +14,7 @@
 .hindi { font-family: var(--font-main), var(--font-deva), sans-serif; }
 .hindi :is(h1, h2, h3) { letter-spacing: 0; line-height: 1.4; }
 .hindi .article, .hindi .says, .hindi figcaption { line-height: 1.8; }
+.readBook { margin-top: 0.9rem; }
 .langSwitch { margin-left: auto; flex: none; }
 
 .head { display: flex; gap: 0.9rem; align-items: center; }

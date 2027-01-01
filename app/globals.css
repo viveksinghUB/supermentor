@@ -582,7 +582,7 @@ select {
 .stats-bar {
   margin-top: 0.28rem;
   height: 10px;
-  background: #e7eef6;
+  background: #e6f1f0;
   border-radius: 99px;
   overflow: hidden;
 }
@@ -686,7 +686,7 @@ select {
   width: 100%;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: #f8fbfe;
+  background: #fff;
   padding: 0.75rem 1rem;
 }
 
@@ -706,7 +706,7 @@ select {
   padding: 0.75rem 0.8rem;
   border: 1px solid transparent;
   border-radius: 14px;
-  background: #f7fafc;
+  background: #f6fafa;
   text-decoration: none;
 }
 
@@ -722,7 +722,7 @@ select {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #e7eef6;
+  background: #e6f1f0;
   font-weight: 700;
 }
 .chapter-row:hover .chapter-number,
@@ -811,7 +811,7 @@ select {
   .board-steps button:not(.is-on) span { display: none; }
   .board-steps button:not(.is-on) { padding-right: 0.35rem; }
   .board-notes li { font-size: 1.45rem; }
-  .dock { bottom: 0.6rem; width: calc(100% - 1.2rem); flex-wrap: wrap; gap: 0.5rem; padding: 0.6rem 0.8rem 0.6rem 5.2rem; }
+  .dock { bottom: 0; width: 100%; border-radius: 24px 24px 0 0; flex-wrap: wrap; gap: 0.5rem; padding: 0.6rem 0.8rem 0.6rem 5.2rem; }
   .tutor-bust { left: 0.5rem; width: 4.2rem; }
   .dock-main { flex-basis: 100%; }
   .dock-controls { width: 100%; }

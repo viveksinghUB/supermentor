@@ -26,13 +26,17 @@ export function LessonBoard({ tutor, pack, beat }: { tutor: Tutor; pack: TopicPa
   const [input, setInput] = useState("");
 
   const notes = notesForBeat(beat, pack.topic);
-  const lines = [...notes.bullets, notes.example ? `e.g. ${notes.example}` : ""].filter(Boolean);
-  const spoken = [notes.title, ...notes.bullets].join(". ");
+  const noteLines = [...notes.bullets, notes.example ? `e.g. ${notes.example}` : ""].filter(Boolean);
   const total = pack.beats.length;
   const step = state.lessonStep;
   const percent = Math.round(((step + (drawn ? 1 : 0)) / total) * 100);
   const drawKey = `${pack.id}|${step}|${state.viz}|${round}`;
   const confirming = state.phase === "confirm-path";
+  const inCheck = state.phase === "mcq";
+  // The notes would give the answers away during a check.
+  const title = inCheck ? "Question time" : notes.title;
+  const lines = inCheck ? ["Answer in the tutor panel.", "I will go over any idea you miss."] : noteLines;
+  const spoken = [title, ...lines].join(". ");
   const inQuestions = state.phase === "mcq" || state.phase === "repair";
   const chapterHref = `/chapter/${pack.classLevel}/${encodeURIComponent(pack.subject)}/${pack.chapter}`;
   const nextChapter = chaptersFor(pack.classLevel, pack.subject).find((item) => item.number === pack.chapter + 1);
@@ -74,10 +78,12 @@ export function LessonBoard({ tutor, pack, beat }: { tutor: Tutor; pack: TopicPa
     setInput("");
   }
 
-  const status = confirming ? "Getting ready" : paused ? "Paused" : drawn ? "Your turn" : "Drawing";
+  const status = confirming ? "Getting ready" : inCheck ? "Short check" : paused ? "Paused" : drawn ? "Your turn" : "Drawing";
   const caption = confirming
     ? "Choose how you want to start."
-    : drawn
+    : inCheck
+      ? "Take your time. There is no clock."
+      : drawn
       ? "Ask a doubt, or go to the next step."
       : `${beat.title}…`;
 
@@ -118,7 +124,7 @@ export function LessonBoard({ tutor, pack, beat }: { tutor: Tutor; pack: TopicPa
           {confirming ? (
             <div className="board-choice">
               <h2>Have you studied this before?</h2>
-              <p>{state.decision?.explanation}</p>
+              <p>You have opened {pack.topic} here before. Start again, or take a short check first.</p>
               <button type="button" className="btn btn-primary" onClick={() => goToStep(0)}>
                 Teach me from the start
               </button>
@@ -153,8 +159,8 @@ export function LessonBoard({ tutor, pack, beat }: { tutor: Tutor; pack: TopicPa
                     <VizPane key={drawKey} kind={pack.vizKind} stage={state.viz} title={pack.topic} topicId={pack.id} />
                   )}
                 </BoardFigure>
-                <section className="board-notes" key={`notes-${step}-${round}`} aria-label="Notes">
-                  <h2>{notes.title}</h2>
+                <section className="board-notes" key={`notes-${step}-${round}-${inCheck}`} aria-label="Notes">
+                  <h2>{title}</h2>
                   <ul>
                     {lines.map((line, index) => (
                       <li key={line} style={{ animationDelay: `${0.5 + index * 1.5}s` }}>
@@ -224,7 +230,7 @@ export function LessonBoard({ tutor, pack, beat }: { tutor: Tutor; pack: TopicPa
               </form>
             )}
           </div>
-          {!confirming && (
+          {!confirming && !inCheck && (
             <div className="dock-controls">
               <button type="button" className="round-btn" onClick={() => goToStep(step - 1)} disabled={step === 0} aria-label="Previous step">
                 <LineIcon name="back" />

@@ -21,7 +21,9 @@ Progress and results come from the student’s own work in the browser.
 
 The key is read only on the server, in `lib/ai`. Never commit it, and never give it a name that starts with `NEXT_PUBLIC_`.
 
-The AI answers typed doubts, Explain, Summarize and "Why does this happen?". Quiz questions, marks and weak spots come from the written chapters, so they stay checked. If the AI is busy or down, the tutor answers from the chapter notes and says so.
+The home page is an open chat, `app/api/mentor`. Its rules for off-topic and sensitive questions are in `lib/mentor/chat.ts`. It may use at most 60% of the day's AI answers, so the chapter tutors keep a share. The server does not save chats. The browser keeps one until its tab closes.
+
+In the chapters, the AI answers typed doubts, Explain, Summarize and "Why does this happen?". Quiz questions, marks and weak spots come from the written chapters, so they stay checked. If the AI is busy or down, the tutor answers from the chapter notes and says so.
 
 ## Host it
 

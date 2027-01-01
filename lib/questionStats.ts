@@ -1,5 +1,58 @@
 export type PaperKind = "ten" | "full";
 
+/**
+ * Where the counts below come from, such as "CBSE Science papers, 2019 to 2025".
+ * While this is null the page says the figures are examples. To use real counts,
+ * change PAPER_PATTERNS and name the papers here; the charts follow on their own.
+ */
+export const FIGURES_SOURCE: string | null = null;
+
+export type Measure = "questions" | "marks";
+
+export type SubjectArea = "biology" | "chemistry" | "physics" | "general";
+
+/** In the order every chart and legend shows them. */
+export const AREAS: { id: SubjectArea; name: string }[] = [
+  { id: "biology", name: "Biology" },
+  { id: "chemistry", name: "Chemistry" },
+  { id: "physics", name: "Physics" },
+  { id: "general", name: "General science" },
+];
+
+/** The short name and subject of each chapter, by class and chapter number. */
+const CHAPTERS: Record<9 | 10, Record<number, { short: string; area: SubjectArea }>> = {
+  9: {
+    1: { short: "Exploration", area: "general" },
+    2: { short: "Cell", area: "biology" },
+    3: { short: "Tissues", area: "biology" },
+    4: { short: "Motion", area: "physics" },
+    5: { short: "Mixtures", area: "chemistry" },
+    6: { short: "Forces", area: "physics" },
+    7: { short: "Work and energy", area: "physics" },
+    8: { short: "Inside the atom", area: "chemistry" },
+    9: { short: "Atoms and formulae", area: "chemistry" },
+    10: { short: "Sound", area: "physics" },
+    11: { short: "Reproduction", area: "biology" },
+    12: { short: "Diversity of life", area: "biology" },
+    13: { short: "Earth as a system", area: "general" },
+  },
+  10: {
+    1: { short: "Chemical reactions", area: "chemistry" },
+    2: { short: "Acids, bases, salts", area: "chemistry" },
+    3: { short: "Metals", area: "chemistry" },
+    4: { short: "Carbon", area: "chemistry" },
+    5: { short: "Life processes", area: "biology" },
+    6: { short: "Coordination", area: "biology" },
+    7: { short: "Reproduction", area: "biology" },
+    8: { short: "Heredity", area: "biology" },
+    9: { short: "Light", area: "physics" },
+    10: { short: "Human eye", area: "physics" },
+    11: { short: "Electricity", area: "physics" },
+    12: { short: "Magnetism", area: "physics" },
+    13: { short: "Environment", area: "biology" },
+  },
+};
+
 export type TopicAsk = {
   chapter: number;
   name: string;
@@ -14,7 +67,6 @@ export type PaperPattern = {
   paperLabel: string;
   paperCount: number;
   marksEach: number;
-  overview: string;
   focus: string[];
   topics: TopicAsk[];
 };
@@ -26,8 +78,6 @@ export const PAPER_PATTERNS: PaperPattern[] = [
     paperLabel: "10-mark paper",
     paperCount: 18,
     marksEach: 10,
-    overview:
-      "In these Class 9 Science 10-mark papers, Cell and Motion come up most often. A short paper usually stays inside one or two chapters, so prepare those two first, then Forces and the Atom.",
     focus: [
       "Revise cell parts, and keep plant and animal cells separate.",
       "Practise speed, distance-time graphs, and the equations of motion.",
@@ -51,8 +101,6 @@ export const PAPER_PATTERNS: PaperPattern[] = [
     paperLabel: "Full board paper",
     paperCount: 12,
     marksEach: 80,
-    overview:
-      "Across these Class 9 Science full board papers, the living world and motion carry the largest share of marks. Cell, Tissues, Motion, Forces, and the Atom appear in almost every paper, so those chapters should take the first revision days.",
     focus: [
       "Give Cell and Tissues a full written revision, with labelled diagrams.",
       "Practise numericals on motion, force, work, and energy until the steps are steady.",
@@ -81,8 +129,6 @@ export const PAPER_PATTERNS: PaperPattern[] = [
     paperLabel: "10-mark paper",
     paperCount: 20,
     marksEach: 10,
-    overview:
-      "In these Class 10 Science 10-mark papers, Life Processes, Light, and Electricity are asked most. A short paper often tests one diagram or one numerical, so prepare those three chapters before the chemistry chapters.",
     focus: [
       "Draw and label the nephron, the human heart, and a reflex arc.",
       "Practise mirror and lens ray diagrams with the sign convention.",
@@ -106,8 +152,6 @@ export const PAPER_PATTERNS: PaperPattern[] = [
     paperLabel: "Full board paper",
     paperCount: 14,
     marksEach: 80,
-    overview:
-      "In these Class 10 Science full board papers, Life Processes, Light, Electricity, and Chemical Reactions appear most often. Carbon compounds, Metals, and Heredity also return in most papers, so revision should cover both the diagram chapters and the reaction chapters.",
     focus: [
       "Start with Life Processes diagrams and the differences between the processes.",
       "Give Light and Electricity daily numerical practice, including ray diagrams and circuits.",
@@ -134,4 +178,18 @@ export const PAPER_PATTERNS: PaperPattern[] = [
 
 export function patternFor(classLevel: 9 | 10, kind: PaperKind) {
   return PAPER_PATTERNS.find((pattern) => pattern.classLevel === classLevel && pattern.kind === kind)!;
+}
+
+export type RankedTopic = TopicAsk & { short: string; area: SubjectArea };
+
+/** The topics of a pattern, the most asked first. */
+export function rankTopics(pattern: PaperPattern, measure: Measure): RankedTopic[] {
+  const other = measure === "questions" ? "marks" : "questions";
+  return pattern.topics
+    .map((topic) => ({ ...topic, ...(CHAPTERS[pattern.classLevel][topic.chapter] ?? { short: topic.name, area: "general" as const }) }))
+    .sort((a, b) => b[measure] - a[measure] || b[other] - a[other]);
+}
+
+export function total(topics: TopicAsk[], measure: Measure) {
+  return topics.reduce((sum, topic) => sum + topic[measure], 0);
 }

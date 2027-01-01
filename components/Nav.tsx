@@ -84,6 +84,13 @@ const ICONS = {
       <path d="M16 8l2 4 4.5.6-3.3 3.1.8 4.4-4-2.1-4 2.1.8-4.400L9.5 12.6 14 12z" fill="#ffd25e" />
     </>
   ),
+  forum: (
+    <>
+      <path d="M3 8a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-7l-6 5v-5.2A4 4 0 0 1 3 14z" fill="#3a8fd9" />
+      <path d="M13 20h7a5 5 0 0 0 5-5v-3.5a4 4 0 0 1 4 4V21a4 4 0 0 1-3 3.9V29l-5-4h-4a4 4 0 0 1-4-4z" fill="#f2b84b" />
+      <path d="M8 9h10M8 13h6" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 const MAIN: Item[] = [
@@ -100,6 +107,7 @@ const MAIN: Item[] = [
     ],
   },
   { href: "/practise", label: "Practice", icon: "practice" },
+  { href: "/forum", label: "Discussion forum", icon: "forum" },
   { href: "/tools", label: "Study Tools", icon: "tools", match: ["/tools", "/bank"] },
   { href: "/stats", label: "Question stats", icon: "stats" },
 ];
@@ -113,7 +121,7 @@ const TABS: Item[] = [
   MAIN[0],
   { href: "/shelf", label: "Books", icon: "books", match: ["/shelf", "/chapters", "/chapter", "/session", "/marking", "/courses"] },
   MAIN[2],
-  { href: "/tools", label: "Tools", icon: "tools", match: ["/tools", "/bank", "/stats", "/breakdown"] },
+  { href: "/tools", label: "Tools", icon: "tools", match: ["/tools", "/bank", "/stats", "/breakdown", "/forum"] },
   { href: "/progress", label: "Progress", icon: "activity", match: ["/progress", "/results"] },
 ];
 

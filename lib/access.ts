@@ -22,7 +22,7 @@ export function accessToken() {
   return createHmac("sha256", code()).update("supermentor-access-v1").digest("hex");
 }
 
-function same(a: string, b: string) {
+export function same(a: string, b: string) {
   const digest = (text: string) => createHmac("sha256", "compare").update(text).digest();
   return timingSafeEqual(digest(a), digest(b));
 }

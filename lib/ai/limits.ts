@@ -68,3 +68,13 @@ export function allowCourse(visitor: string, call: "start" | "step") {
   const most = call === "start" ? courses : courses * (CALLS_PER_COURSE - 1);
   return take(`course-${call}:${visitor}`, Math.ceil(most / 2), DAY_MS) && take(`course-${call}`, most, DAY_MS);
 }
+
+/** One browser can post 10 times in 10 minutes. A school behind one address gets room for a class. */
+export function allowPost(person: string, visitor: string) {
+  return take(`post:${person}`, 10, GUESS_MS) && take(`posts:${visitor}`, 120, GUESS_MS);
+}
+
+/** Likes, dislikes and reports. */
+export function allowTap(visitor: string) {
+  return take(`tap:${visitor}`, 300);
+}

@@ -50,3 +50,17 @@ Request limits are counted in each server's memory. They slow misuse but are not
 The two full chapters open as a book with pages that turn, at `/chapter/10/Mathematics/8` and `/chapter/10/Science/9`. The book shows either the app's own chapter or the official NCERT one. The tutor sits beside it and is told which of our pages are open.
 
 `/api/ncert/<file>` passes on the official PDFs listed in `lib/books`, unchanged and cached. NCERT's [website policy](https://ncert.nic.in/website-policies.php?ln=en) allows free reproduction with credit, so keep the credit line under the book. A notice printed in NCERT's Class 9 maths book says otherwise, and NCERT has not been asked. To stop showing the files, delete that route: students can still open a PDF they downloaded. Do not commit NCERT's files here.
+
+## Share the discussion forum
+
+Until it has a database, the forum keeps each student's posts in their own browser, and the page says so. To share posts between students:
+
+1. In the Vercel project, open Storage, add **Upstash for Redis** and connect it to this project. Vercel adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` by itself.
+2. Add `FORUM_MODERATOR_CODE` under Environment Variables, with a long code that only the moderator knows.
+3. Redeploy.
+
+Posts stay in each browser until both are set, so a shared forum always has someone who can remove a bad post. Connect the database only to the copy that should use it, because every copy with the same database shows the same posts.
+
+Students have no accounts. Each browser gets a made-up name, and posts with phone numbers, emails, links or social media names are refused. A post that two browsers report is hidden until the moderator opens `/forum/review` and keeps or removes it. Clearing cookies gives a browser a new name, so likes and reports can be repeated by someone determined.
+
+The sample discussions are in `lib/forum/samples.ts`.

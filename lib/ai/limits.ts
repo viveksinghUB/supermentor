@@ -12,7 +12,7 @@ const hits = new Map<string, number[]>();
 function take(key: string, limit: number, windowMs = WINDOW_MS) {
   const now = Date.now();
   if (hits.size > 5000) {
-    for (const [name, times] of hits) if (now - (times.at(-1) ?? 0) > GUESS_MS) hits.delete(name);
+    for (const [name, times] of hits) if (now - (times.at(-1) ?? 0) > DAY_MS) hits.delete(name);
   }
   const recent = (hits.get(key) ?? []).filter((time) => now - time < windowMs);
   const allowed = recent.length < limit;
@@ -50,4 +50,17 @@ function takeToday() {
 export function allowAi(visitor: string) {
   const whole = Number(process.env.AI_REQUESTS_PER_MINUTE) || 36;
   return take(`ai:${visitor}`, Math.max(1, Math.ceil(whole * 0.6))) && take("ai", whole) && takeToday();
+}
+
+/** The most AI calls one course can take: reading it, then writing and checking up to 6 parts, twice if need be. */
+const CALLS_PER_COURSE = 1 + 6 * 2 * 2;
+
+/**
+ * Courses made from PDFs have a daily allowance of their own, so they can't use up the tutors' answers.
+ * One address may use half of it. "start" is the first call of a course, "step" is every later one.
+ */
+export function allowCourse(visitor: string, call: "start" | "step") {
+  const courses = Number(process.env.COURSES_PER_DAY) || 10;
+  const most = call === "start" ? courses : courses * (CALLS_PER_COURSE - 1);
+  return take(`course-${call}:${visitor}`, Math.ceil(most / 2), DAY_MS) && take(`course-${call}`, most, DAY_MS);
 }

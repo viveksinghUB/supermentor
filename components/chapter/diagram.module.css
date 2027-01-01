@@ -1,0 +1,16 @@
+.graph text { fill: var(--ink-soft); font-size: calc(15px * var(--graph-text, 1)); font-variant-numeric: tabular-nums; }
+.graph .name { fill: var(--ink); font-size: calc(16px * var(--graph-text, 1)); font-weight: 600; }
+.grid { stroke: var(--line); stroke-width: 1; }
+.axis { stroke: var(--ink-soft); stroke-width: 1.5; fill: none; }
+.line { stroke: var(--primary); stroke-width: 3; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.dot { fill: var(--card); stroke: var(--primary); stroke-width: 3; }
+
+.stages { display: flex; flex-direction: column; gap: 1.5rem; margin: 0; padding: 0.4rem; list-style: none; }
+.stages li { position: relative; display: flex; align-items: center; gap: 0.7rem; padding: 0.7rem 0.9rem; border-radius: 12px; background: var(--cyan-wash); line-height: 1.45; }
+.stages li + li::before { content: "↓"; position: absolute; top: -1.55rem; left: 1.35rem; color: var(--primary); font-weight: 700; }
+.stages b { flex: none; display: grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--primary); color: #fff; font-size: 0.88rem; }
+.stages .again { align-self: flex-start; background: var(--board); color: var(--ink-soft); }
+
+@media (max-width: 680px) {
+  .graph { --graph-text: 1.6; }
+}

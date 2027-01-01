@@ -1,0 +1,106 @@
+/* The reader fills the screen under its header. --chrome is everything else on the page. */
+.reader { --chrome: 5.6rem; max-width: 1320px; margin: 0 auto; padding: 1rem 1.25rem; }
+.head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.9rem; }
+.head h1 { margin: 0; font-size: clamp(1.15rem, 2vw, 1.45rem); }
+.head > div:first-of-type { flex: 1 1 14rem; min-width: 0; }
+.head p { margin: 0.1rem 0 0; color: var(--ink-soft); font-size: 0.92rem; }
+
+.stage { position: relative; display: flex; flex-direction: column; align-items: center; height: max(30rem, calc(100dvh - var(--chrome))); margin-top: 0.9rem; }
+.stage:fullscreen { height: 100%; margin: 0; padding: 1rem; background: #e9efee; }
+.desk { flex: 1; width: 100%; min-height: 0; }
+.book { position: absolute; top: 0; perspective: 2400px; }
+.stage:fullscreen .book { top: 1rem; }
+.book:not([data-spread]) { overflow: hidden; border-radius: 10px; }
+.book[data-swipe] { touch-action: pan-y pinch-zoom; }
+
+.leaf { position: absolute; top: 0; left: 0; overflow: hidden; background: #fffdf8; backface-visibility: hidden; -webkit-backface-visibility: hidden; transform-origin: left center; }
+.leaf[data-role="waiting"] { visibility: hidden; }
+.leaf[data-role^="leaf"] { z-index: 3; }
+.book[data-spread] .leaf { left: 50%; border-radius: 0 10px 10px 0; box-shadow: 0 8px 24px rgba(20, 50, 60, 0.16); }
+.book[data-spread] .leaf[data-side="left"] { left: 0; transform-origin: right center; border-radius: 10px 0 0 10px; }
+.book:not([data-spread]) .leaf { border: 1px solid var(--line); border-radius: 10px; }
+/* The soft fold next to the spine. */
+.leaf::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 2rem; pointer-events: none; background: linear-gradient(90deg, rgba(40, 30, 10, 0.13), transparent); }
+.leaf[data-side="left"]::after { inset: 0 0 0 auto; transform: scaleX(-1); }
+.shade { position: absolute; inset: 0; opacity: 0; pointer-events: none; background: linear-gradient(90deg, rgba(20, 25, 25, 0.75), rgba(20, 25, 25, 0.15)); }
+.leaf[data-side="left"] .shade { transform: scaleX(-1); }
+
+.bar { display: flex; align-items: center; gap: 0.75rem; width: 100%; max-width: 62rem; padding-top: 0.7rem; }
+.bar input { flex: 1 1 6rem; min-width: 4rem; height: 32px; margin: 0; }
+.bar > span { color: var(--ink-soft); font-size: 0.92rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.barTools { display: flex; gap: 0.45rem; }
+
+/* Printed pages */
+.measure { position: absolute; top: 0; left: -9999px; visibility: hidden; display: flex; flex-direction: column; }
+.paper { display: flex; flex-direction: column; height: 100%; }
+.measure::after { content: ""; flex: none; height: 2rem; }
+.paperBody { flex: 1; min-height: 0; margin: 1.4rem 1.7rem 0.3rem; overflow-x: hidden; overflow-y: auto; font-size: 1rem; line-height: 1.58; --fig-text: 1.2; }
+.folio { flex: none; height: 2rem; margin: 0; color: var(--ink-soft); font-size: 0.85rem; text-align: center; }
+.atom { display: flow-root; }
+.paperBody .atom > * { margin-block: 0.5rem; }
+.paperBody em { padding-right: 0.08em; }
+.paperBody h3 { margin: 0; font-size: 1.08rem; }
+.opener h2, .contents h2 { margin: 0.15rem 0 0; font-size: 1.6rem; }
+.opener p { margin: 0.35rem 0 0; color: var(--ink-soft); }
+.paperBody .tag { margin: 0; color: var(--ink-soft); font-size: 0.85rem; font-weight: 700; }
+.paperBody .atom > .worked { margin-block: 0; padding: 0.3rem 1rem; background: var(--board); }
+.paperBody .atom > .worked[data-part="top"] { margin-top: 0.6rem; padding-top: 0.8rem; border-radius: 14px 14px 0 0; }
+.paperBody .atom > .worked[data-part="end"] { margin-bottom: 0.6rem; padding-bottom: 0.8rem; border-radius: 0 0 14px 14px; }
+.worked p { margin: 0.25rem 0; }
+.worked .work { padding-left: 1.3rem; font-weight: 600; line-height: 1.9; }
+.paperBody .toCheck { margin-top: 1rem; }
+.toCheck a, .source a { color: var(--primary); font-weight: 600; text-decoration: underline; }
+.paperBody .formulaRow { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 1rem; align-items: center; margin-block: 0; padding: 0.5rem 0; border-top: 1px solid var(--line); }
+.formulaRow span:first-child { color: var(--ink-soft); }
+.paperBody .subhead { margin: 1.1rem 0 0.2rem; }
+.paperBody .point { position: relative; margin-block: 0.35rem; padding-left: 1.1rem; }
+.point::before { content: "•"; position: absolute; left: 0.2rem; }
+
+.contents ol { margin: 1rem 0; padding: 0; list-style: none; }
+.contents button { display: flex; justify-content: space-between; gap: 1rem; width: 100%; min-height: 48px; padding: 0.5rem 0; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; }
+.contents button:hover { color: var(--primary); }
+.contents .source { color: var(--ink-soft); font-size: 0.9rem; }
+
+.cover { display: flex; flex-direction: column; gap: 1rem; height: 100%; padding: 2rem 1.9rem 1.5rem; overflow: auto; background: #245a5b; color: #fff; }
+.cover p { margin: 0; font-size: 1.05rem; line-height: 1.5; }
+.cover h2 { margin: 0; font-size: clamp(1.8rem, 3.4vw, 2.5rem); }
+.cover small { margin-top: auto; }
+.coverArt { overflow: hidden; border-radius: 12px; background: #fff; color: var(--ink); }
+
+/* PDF pages */
+.pdfPage { display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; background: #fff; }
+.pdfPage[data-zoomed] { place-items: start; overflow: auto; }
+.pdfPage canvas { display: block; }
+
+.start { max-width: 40rem; margin: 2rem auto; }
+.start h2 { margin: 0; font-size: 1.5rem; }
+.start ol { display: grid; gap: 1.5rem; margin: 1.25rem 0 0; padding-left: 1.4rem; list-style: decimal; }
+.start p { margin: 0 0 0.7rem; }
+.picker { padding: 1.25rem; border: 2px dashed var(--line); border-radius: 18px; text-align: center; }
+.picker[data-over] { border-color: var(--primary); background: var(--board); }
+.picker label:focus-within { outline: 3px solid #7cc5c3; outline-offset: 2px; }
+.picker p { margin: 0.7rem 0 0; color: var(--ink-soft); font-size: 0.95rem; }
+.picker .problem, .problem { color: var(--repair); }
+.problem:empty { display: none; }
+.note { margin: 0.6rem 0 0; color: var(--ink-soft); font-size: 0.9rem; text-align: center; }
+.note button { padding: 0.3rem; border: 0; background: none; color: var(--primary); text-decoration: underline; }
+.wait { margin: 3rem 0; text-align: center; color: var(--ink-soft); }
+
+.choice { display: flex; gap: 0.25rem; padding: 0.25rem; border-radius: 12px; background: var(--board); }
+.choice button { min-height: 40px; padding: 0.35rem 0.8rem; border: 0; border-radius: 9px; background: none; color: var(--ink-soft); }
+.choice button[aria-pressed="true"] { background: var(--primary); color: var(--primary-ink); font-weight: 600; }
+
+@media (max-width: 860px) {
+  .reader { --chrome: 15rem; padding: 0.75rem; }
+  .bar { flex-wrap: wrap; justify-content: center; gap: 0.4rem 0.6rem; }
+  .bar input { order: 1; flex-basis: 40%; }
+  .bar > span { order: 2; }
+  .barTools { order: 3; }
+  .bar > span { flex: 1; }
+  .bar button:first-child { order: 0; }
+  .bar > button:last-child { order: 1; }
+  .paperBody { margin: 1rem 1rem 0.2rem; }
+  .choice, .head > div:first-of-type { flex: 1 1 100%; }
+  .choice button { flex: 1; }
+  .head > a { display: none; }
+}

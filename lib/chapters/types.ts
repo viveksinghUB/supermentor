@@ -26,6 +26,16 @@ export type Block =
   | { type: "callout"; tone: CalloutTone; title: string; body: string[] }
   | { type: "list"; ordered?: boolean; items: string[] }
   | { type: "terms"; items: { term: string; meaning: string }[] }
+  | {
+      /** Drawn by components/chapter/Diagram.tsx from plain data, for chapters without hand-built figures. */
+      type: "diagram";
+      kind: "flow" | "cycle" | "graph";
+      caption: string;
+      /** The stages of a flow or a cycle. */
+      stages?: string[];
+      /** The line on a graph. */
+      graph?: { x: string; y: string; points: [number, number][] };
+    }
   | { type: "table"; caption: string; head: string[]; rows: string[][] }
   | {
       type: "worked";
@@ -42,6 +52,8 @@ export type Section = {
   /** "By the end you can…" */
   goal: string;
   minutes: number;
+  /** The pages of the student's own PDF that this part comes from. */
+  pages?: [from: number, to: number];
   blocks: Block[];
   checks: Check[];
 };
@@ -58,6 +70,6 @@ export type RichChapter = {
   formulas: { label: string; formula: string }[];
   recap: string[];
   examTips: string[];
-  /** The official textbook chapter this follows. */
-  book: { label: string; url: string };
+  /** The official textbook chapter this follows. A course from a student's PDF has none. */
+  book?: { label: string; url: string };
 };

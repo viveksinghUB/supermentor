@@ -63,6 +63,9 @@ function ShelfInner() {
           </Link>
         ))}
       </div>
+      <p className="mt-6">
+        Have a chapter of your own as a PDF? <Link className="view-all" href="/courses">Make a course from it</Link>
+      </p>
     </main>
   );
 }

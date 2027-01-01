@@ -28,6 +28,13 @@ const ICONS = {
       <path d="M5 7v4l5 5v-4zM5 14v4l5 5v-4zM5 21v4l5 5v-4z" fill="#4b2f78" />
     </>
   ),
+  courses: (
+    <>
+      <path d="M6 3h14l6 6v20H6z" fill="#fff" stroke="#c6556a" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M20 3v6h6" fill="#f3c9d0" stroke="#c6556a" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M12 14l9 5-9 5z" fill="#347879" />
+    </>
+  ),
   breakdown: (
     <>
       <rect x="3" y="4" width="26" height="7" rx="2.5" fill="#4f9ef0" />
@@ -87,6 +94,7 @@ const MAIN: Item[] = [
     icon: "learn",
     children: [
       { href: "/shelf", label: "My Books", icon: "books", match: ["/shelf", "/chapters", "/chapter", "/session"] },
+      { href: "/courses", label: "My courses", icon: "courses" },
       { href: "/breakdown", label: "Problem breakdown", icon: "breakdown" },
       { href: "/marking", label: "Answer marking", icon: "marking" },
     ],
@@ -103,7 +111,7 @@ const MINE: Item[] = [
 
 const TABS: Item[] = [
   MAIN[0],
-  { href: "/shelf", label: "Books", icon: "books", match: ["/shelf", "/chapters", "/chapter", "/session", "/marking"] },
+  { href: "/shelf", label: "Books", icon: "books", match: ["/shelf", "/chapters", "/chapter", "/session", "/marking", "/courses"] },
   MAIN[2],
   { href: "/tools", label: "Tools", icon: "tools", match: ["/tools", "/bank", "/stats", "/breakdown"] },
   { href: "/progress", label: "Progress", icon: "activity", match: ["/progress", "/results"] },

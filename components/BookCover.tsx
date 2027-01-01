@@ -1,0 +1,52 @@
+type BookCoverProps = {
+  classLevel: number;
+  subject: string;
+};
+
+const PALETTE: Record<string, { sky: string; ground: string; ink: string }> = {
+  Science: { sky: "#d7efe8", ground: "#1f6f62", ink: "#123f38" },
+  Physics: { sky: "#dce6f7", ground: "#2a4578", ink: "#172848" },
+  Chemistry: { sky: "#f6e4d6", ground: "#8a4b32", ink: "#4d2818" },
+  Biology: { sky: "#e4efd6", ground: "#3f6a38", ink: "#23401e" },
+};
+
+export function BookCover({ classLevel, subject }: BookCoverProps) {
+  const tone = PALETTE[subject] ?? PALETTE.Science;
+  return (
+    <svg className="book-art" viewBox="0 0 180 240" role="img" aria-label={`${subject}, Class ${classLevel}`}>
+      <rect width="180" height="240" rx="10" fill={tone.sky} />
+      <rect x="0" y="168" width="180" height="72" fill={tone.ground} />
+      {subject === "Physics" ? (
+        <>
+          <circle cx="90" cy="92" r="28" fill="none" stroke={tone.ink} strokeWidth="3" />
+          <ellipse cx="90" cy="92" rx="46" ry="16" fill="none" stroke={tone.ink} strokeWidth="2" />
+          <circle cx="128" cy="84" r="5" fill={tone.ground} />
+        </>
+      ) : subject === "Chemistry" ? (
+        <>
+          <path d="M74 48h32v28l22 52H52l22-52z" fill="none" stroke={tone.ink} strokeWidth="3" />
+          <circle cx="78" cy="118" r="6" fill={tone.ground} />
+          <circle cx="98" cy="128" r="4" fill={tone.ink} />
+        </>
+      ) : subject === "Biology" ? (
+        <>
+          <path d="M90 42c28 24 28 62 0 92-28-30-28-68 0-92z" fill="none" stroke={tone.ink} strokeWidth="3" />
+          <path d="M90 58v62" stroke={tone.ink} strokeWidth="2" />
+        </>
+      ) : (
+        <>
+          <circle cx="68" cy="96" r="22" fill="none" stroke={tone.ink} strokeWidth="3" />
+          <circle cx="112" cy="108" r="16" fill="none" stroke={tone.ink} strokeWidth="3" />
+          <circle cx="68" cy="96" r="6" fill={tone.ground} />
+          <circle cx="112" cy="108" r="4" fill={tone.ground} />
+        </>
+      )}
+      <text x="16" y="198" fill="#f7fbff" fontSize="13" fontFamily="sans-serif">
+        Class {classLevel}
+      </text>
+      <text x="16" y="222" fill="#ffffff" fontSize="22" fontFamily="sans-serif" fontWeight="700">
+        {subject}
+      </text>
+    </svg>
+  );
+}

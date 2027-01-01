@@ -5,7 +5,6 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import type { Lang, RichChapter } from "@/lib/chapters/types";
 import { LineIcon } from "@/components/LineIcon";
 import { ToolPills } from "@/components/tools/ToolPills";
-import { bookHref } from "@/lib/books";
 import { addSession } from "@/lib/progress";
 import type { ChapterRef, TopicPack } from "@/lib/types";
 import { BlockView, QuickCheck } from "./Blocks";
@@ -129,7 +128,6 @@ export function ChapterReader({
       </header>
 
       <ToolPills pack={pack} />
-      <Link className={`btn btn-outline ${styles.readBook}`} href={bookHref(chapter)}>{t("Read as a book", "पुस्तक की तरह पढ़िए")}</Link>
 
       <nav className={styles.pills} aria-label={t("Parts of this chapter", "इस अध्याय के भाग")}>
         {parts.map((part, partIndex) => (

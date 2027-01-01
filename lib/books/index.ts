@@ -23,8 +23,18 @@ export function isOfficialFile(file: string) {
   return BOOKS.some((book) => Object.values(book.file).includes(file));
 }
 
+/** The lesson step closest to each part of a book, used when the AI tutor is not available. */
+const STEP_OF_PART: Record<string, number> = {
+  reflection: 1, mirrors: 2, "mirror-formula": 3, refraction: 4, lenses: 5, "lens-formula": 5,
+  ratios: 0, "one-to-all": 0, "special-angles": 1, "find-sides": 0, identities: 3,
+};
+
+export function stepOfPart(part: string) {
+  return STEP_OF_PART[part] ?? 0;
+}
+
 export function bookHref(chapter: Pick<ChapterRef, "classLevel" | "subject" | "number">) {
-  return `/read/${chapter.classLevel}/${encodeURIComponent(chapter.subject)}/${chapter.number}`;
+  return `/chapter/${chapter.classLevel}/${encodeURIComponent(chapter.subject)}/${chapter.number}`;
 }
 
 /** The place a reader stopped at, kept in this browser. */

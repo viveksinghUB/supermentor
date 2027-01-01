@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { LineIcon } from "@/components/LineIcon";
+import { TutorAvatar } from "@/components/tutor/TutorAvatar";
 import { useText } from "@/components/chapter/lang";
 import { FlipBook, spreadStart, turnTarget } from "./FlipBook";
 import styles from "./book.module.css";
@@ -23,6 +24,9 @@ export type Book = {
   tools?: ReactNode;
 };
 
+/** Set by a page that has a tutor. The bar shows its button while the tutor is closed. */
+export const ChatContext = createContext<{ open: boolean; show: () => void } | null>(null);
+
 const SPREAD_FROM = 760;
 
 /** Works out the page size for this screen, and adds the buttons, keys and full screen around a book. */
@@ -38,6 +42,7 @@ export function BookStage({
   children: (sheet: Sheet, frame: (book: Book) => ReactNode) => ReactNode;
 }) {
   const t = useText();
+  const chat = useContext(ChatContext);
   const root = useRef<HTMLDivElement>(null);
   const desk = useRef<HTMLDivElement>(null);
   const current = useRef<Book | null>(null);
@@ -69,7 +74,7 @@ export function BookStage({
 
   useEffect(() => {
     setCanFull(document.fullscreenEnabled);
-    const changed = () => setFull(document.fullscreenElement === root.current);
+    const changed = () => setFull(Boolean(document.fullscreenElement));
     document.addEventListener("fullscreenchange", changed);
     return () => document.removeEventListener("fullscreenchange", changed);
   }, []);
@@ -127,12 +132,21 @@ export function BookStage({
           <span aria-live="polite">{names.join(" · ")}</span>
           <div className={styles.barTools}>
             {book.contents !== undefined && (
-              <button type="button" className="chip" onClick={() => book.onPage(book.contents!)}>{t("Contents", "विषय-सूची")}</button>
+              <button type="button" className={`chip ${styles.contentsChip}`} onClick={() => book.onPage(book.contents!)}>
+                <LineIcon name="lines" />
+                <span>{t("Contents", "विषय-सूची")}</span>
+              </button>
             )}
             {book.tools}
             {canFull && (
-              <button type="button" className={`chip ${styles.fullButton}`} onClick={() => void (full ? document.exitFullscreen() : root.current?.requestFullscreen())}>
+              <button type="button" className={`chip ${styles.fullButton}`} onClick={() => void (full ? document.exitFullscreen() : (root.current?.closest("main") ?? root.current)?.requestFullscreen())}>
                 {full ? t("Exit full screen", "पूरी स्क्रीन बंद") : t("Full screen", "पूरी स्क्रीन")}
+              </button>
+            )}
+            {chat && !chat.open && (
+              <button type="button" className={`chip ${styles.askChip}`} onClick={chat.show} aria-label={t("Ask SuperMentor", "SuperMentor से पूछिए")}>
+                <span><TutorAvatar /></span>
+                {t("Ask", "पूछिए")}
               </button>
             )}
           </div>

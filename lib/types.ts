@@ -104,6 +104,8 @@ export type TutorState = {
   mcqResults: McqResult[];
   weakConcepts: string[];
   lessonStep: number;
+  /** Keys of the pieces on the open book pages, when the student is reading. */
+  reading?: string[];
   viz: string;
   repairConcept: string | null;
   repairChecked: boolean;

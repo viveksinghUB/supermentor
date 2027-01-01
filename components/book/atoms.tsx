@@ -1,12 +1,22 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { BlockView } from "@/components/chapter/Blocks";
 import { Figure } from "@/components/chapter/figures";
 import { Rich } from "@/components/chapter/Rich";
 import type { Block, Lang, RichChapter } from "@/lib/chapters/types";
 import type { ChapterRef } from "@/lib/types";
+import { AskButton, FormulaRow, PageCheck, RecallSwitch, ShowAll, Step } from "./live";
 import styles from "./book.module.css";
 
-export type PageLinks = { pageOf: (key: string) => number | undefined; go: (key: string) => void };
+export type PageLinks = {
+  pageOf: (key: string) => number | undefined;
+  go: (key: string) => void;
+  /** Parts the student has read to the end. */
+  done: string[];
+};
+
+/** Where to go after the last page. */
+export type NextLink = { href: string; label: string; primary?: boolean };
 
 /** The smallest piece that stays whole on a page. */
 export type Atom = {
@@ -28,14 +38,17 @@ function blockAtoms(block: Block, key: string, t: Text): Atom[] {
     case "text":
       return block.body.map((line, index) => one({ type: "text", body: [line] }, index));
     case "worked":
-      // On paper a worked example shows every step, and may run on to the next page.
+      // Each step is its own piece, so a long example may run on to the next page.
       return [
         {
           key: `${key}.q`,
           keep: true,
           render: () => (
             <div className={styles.worked} data-part="top">
-              <p className={styles.tag}>{t("Worked example", "हल किया हुआ उदाहरण")}</p>
+              <div className={styles.tagRow}>
+                <p className={styles.tag}>{t("Worked example", "हल किया हुआ उदाहरण")}</p>
+                <ShowAll id={key} count={block.steps.length + 1} />
+              </div>
               <h3>{block.title}</h3>
               <p><Rich>{block.question}</Rich></p>
               {block.figure && <Figure id={block.figure} />}
@@ -47,8 +60,10 @@ function blockAtoms(block: Block, key: string, t: Text): Atom[] {
           keep: index === block.steps.length - 1,
           render: () => (
             <div className={styles.worked}>
-              <p><strong>{index + 1}.</strong> <Rich>{step.say}</Rich></p>
-              {step.work && <p className={styles.work}><Rich>{step.work}</Rich></p>}
+              <Step id={key} index={index}>
+                <p><strong>{index + 1}.</strong> <Rich>{step.say}</Rich></p>
+                {step.work && <p className={styles.work}><Rich>{step.work}</Rich></p>}
+              </Step>
             </div>
           ),
         })),
@@ -56,7 +71,9 @@ function blockAtoms(block: Block, key: string, t: Text): Atom[] {
           key: `${key}.a`,
           render: () => (
             <div className={styles.worked} data-part="end">
-              <p><strong>{t("Answer:", "उत्तर:")}</strong> <Rich>{block.answer}</Rich></p>
+              <Step id={key} index={block.steps.length} last>
+                <p><strong>{t("Answer:", "उत्तर:")}</strong> <Rich>{block.answer}</Rich></p>
+              </Step>
             </div>
           ),
         },
@@ -67,8 +84,9 @@ function blockAtoms(block: Block, key: string, t: Text): Atom[] {
 }
 
 /** The whole chapter as a run of atoms: cover, contents, parts, then the revision pages. */
-export function chapterAtoms(chapter: ChapterRef, rich: RichChapter, lang: Lang, href: string): Atom[] {
+export function chapterAtoms(chapter: ChapterRef, rich: RichChapter, lang: Lang, next: NextLink[], label?: string): Atom[] {
   const t: Text = (en, hi) => (lang === "hi" ? hi : en);
+  const credit = Boolean(rich.book);
   const name = rich.name ?? chapter.name;
   const subject = rich.subjectName ?? chapter.subject;
   const parts = [...rich.sections.map(({ id, title }) => ({ id, title })), { id: "revise", title: t("Revise", "दोहराइए") }];
@@ -80,34 +98,39 @@ export function chapterAtoms(chapter: ChapterRef, rich: RichChapter, lang: Lang,
       full: true,
       render: () => (
         <div className={styles.cover}>
-          <p>{t(`Class ${chapter.classLevel} · ${subject}`, `कक्षा ${chapter.classLevel} · ${subject}`)}</p>
+          <p>{label ?? t(`Class ${chapter.classLevel} · ${subject}`, `कक्षा ${chapter.classLevel} · ${subject}`)}</p>
           <h2>{name}</h2>
-          <div className={styles.coverArt}><Figure id={rich.hero} /></div>
+          {rich.hero && <div className={styles.coverArt}><Figure id={rich.hero} /></div>}
           <p><Rich>{rich.tagline}</Rich></p>
-          <small>{t("A RajSchoolSuperMentor chapter", "RajSchoolSuperMentor का अध्याय")}</small>
+          {credit && <small>{t("A RajSchoolSuperMentor chapter", "RajSchoolSuperMentor का अध्याय")}</small>}
         </div>
       ),
     },
     {
       key: "contents",
       fresh: true,
-      render: ({ pageOf, go }) => (
+      render: ({ pageOf, go, done }) => (
         <nav className={styles.contents} aria-label={t("Contents", "विषय-सूची")}>
           <h2>{t("Contents", "विषय-सूची")}</h2>
           <ol>
             {parts.map((part) => (
               <li key={part.id}>
                 <button type="button" onClick={() => go(part.id)}>
-                  <span>{part.title}</span>
+                  <span>
+                    {part.title}
+                    {done.includes(part.id) && <span className={styles.read}> ✓<span className="sr-only"> {t("read", "पढ़ लिया")}</span></span>}
+                  </span>
                   <span>{pageOf(part.id) ?? ""}</span>
                 </button>
               </li>
             ))}
           </ol>
-          <p className={styles.source}>
-            {t("Written and drawn for this app, following the topics of", "यह पाठ और इसके चित्र इसी ऐप के लिए बनाए गए हैं। विषय-क्रम इस पुस्तक के अनुसार है:")}{" "}
-            <a href={rich.book.url} target="_blank" rel="noreferrer">{rich.book.label}</a>{t(". This is not the NCERT textbook.", "। यह NCERT की पाठ्यपुस्तक नहीं है।")}
-          </p>
+          {credit && (
+            <p className={styles.source}>
+              {t("Written and drawn for this app, following the topics of", "यह पाठ और इसके चित्र इसी ऐप के लिए बनाए गए हैं। विषय-क्रम इस पुस्तक के अनुसार है:")}{" "}
+              <a href={rich.book.url} target="_blank" rel="noreferrer">{rich.book.label}</a>{t(". This is not the NCERT textbook.", "। यह NCERT की पाठ्यपुस्तक नहीं है।")}
+            </p>
+          )}
         </nav>
       ),
     },
@@ -125,29 +148,44 @@ export function chapterAtoms(chapter: ChapterRef, rich: RichChapter, lang: Lang,
         ),
       },
       ...section.blocks.flatMap((block, blockIndex) => blockAtoms(block, `${section.id}.${blockIndex}`, t)),
-      {
-        key: `${section.id}.check`,
-        render: () => (
-          <p className={styles.toCheck}>
-            <a href={`${href}#${section.id}`}>{t(`Try the quick check for part ${index + 1}`, `भाग ${index + 1} की झटपट जाँच कीजिए`)}</a>
-          </p>
-        ),
-      },
+      ...section.checks.map((check, number): Atom => ({
+        key: `${section.id}.c${number}`,
+        render: () => <PageCheck check={check} id={`${section.id}.c${number}`} number={number + 1} of={section.checks.length} />,
+      })),
     ]),
     {
       key: "revise",
       fresh: true,
       keep: true,
-      render: () => <header className={styles.opener}><h2>{t("Formula sheet", "सूत्र सूची")}</h2></header>,
+      render: () => !rich.formulas.length ? <header className={styles.opener}><h2>{t("Revise", "दोहराइए")}</h2></header> : (
+        <header className={`${styles.opener} ${styles.tagRow}`}>
+          <h2>{t("Formula sheet", "सूत्र सूची")}</h2>
+          <RecallSwitch />
+        </header>
+      ),
     },
     ...rich.formulas.map((item, index): Atom => ({
       key: `revise.f${index}`,
-      render: () => <p className={styles.formulaRow}><span>{item.label}</span><strong><Rich>{item.formula}</Rich></strong></p>,
+      render: () => <FormulaRow id={`revise.f${index}`} label={item.label} formula={item.formula} />,
     })),
-    { key: "revise.recap", keep: true, render: () => <h3 className={styles.subhead}>{t("The chapter in short", "अध्याय संक्षेप में")}</h3> },
+    ...(rich.recap.length ? [{ key: "revise.recap", keep: true, render: () => <h3 className={styles.subhead}>{t("The chapter in short", "अध्याय संक्षेप में")}</h3> }] : []),
     ...rich.recap.map((item, index): Atom => ({ key: `revise.r${index}`, render: () => <p className={styles.point}><Rich>{item}</Rich></p> })),
-    { key: "revise.exam", keep: true, render: () => <h3 className={styles.subhead}>{t("Where marks are lost in the exam", "परीक्षा में अंक कहाँ कटते हैं")}</h3> },
+    ...(rich.examTips.length ? [{ key: "revise.exam", keep: true, render: () => <h3 className={styles.subhead}>{t("Where marks are lost in the exam", "परीक्षा में अंक कहाँ कटते हैं")}</h3> }] : []),
     ...rich.examTips.map((item, index): Atom => ({ key: `revise.e${index}`, render: () => <p className={styles.point}><Rich>{item}</Rich></p> })),
+    ...(next.length
+      ? [{
+          key: "revise.next",
+          render: () => (
+            <section className={styles.next}>
+              <h3>{t("Now test yourself", "अब ख़ुद को परखिए")}</h3>
+              <div>
+                {next.map((link) => <Link key={link.href} className={`btn ${link.primary ? "btn-primary" : "btn-outline"}`} href={link.href}>{link.label}</Link>)}
+                <AskButton />
+              </div>
+            </section>
+          ),
+        }]
+      : []),
   ];
 }
 

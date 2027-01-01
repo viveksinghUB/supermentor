@@ -5,42 +5,58 @@ import { useText } from "@/components/chapter/lang";
 import { readPlace, savePlace } from "@/lib/books";
 import type { Lang, RichChapter } from "@/lib/chapters/types";
 import type { ChapterRef } from "@/lib/types";
-import { chapterAtoms, paginate, ZOOMS, type PageLinks, type PlacedAtom } from "./atoms";
+import { chapterAtoms, paginate, ZOOMS, type NextLink, type PageLinks, type PlacedAtom } from "./atoms";
 import { BookStage, type Sheet } from "./BookStage";
+import { spreadStart } from "./FlipBook";
 import styles from "./book.module.css";
 
 type Layout = { sheet: Sheet; pages: PlacedAtom[][] };
-const NO_LINKS: PageLinks = { pageOf: () => 0, go: () => {} };
+const NO_LINKS: PageLinks = { pageOf: () => 0, go: () => {}, done: [] };
 
-/** The app's own chapter, laid out as book pages for whatever screen it is on. */
-export function ChapterBook({ chapter, rich, lang }: { chapter: ChapterRef; rich: RichChapter; lang: Lang }) {
+type Props = {
+  chapter: ChapterRef;
+  rich: RichChapter;
+  lang: Lang;
+  next: NextLink[];
+  /** Printed on the cover in place of the class and subject. */
+  label?: string;
+  done: string[];
+  /** The pieces now on show, whenever that changes. */
+  onView: (keys: string[]) => void;
+};
+
+/** A written chapter, laid out as book pages for whatever screen it is on. */
+export function ChapterBook(props: Props) {
   return (
     <BookStage ratio={0.72} fill>
-      {(sheet, frame) => <Pages key={lang} sheet={sheet} frame={frame} chapter={chapter} rich={rich} lang={lang} />}
+      {(sheet, frame) => <Pages key={props.lang} sheet={sheet} frame={frame} {...props} />}
     </BookStage>
   );
 }
 
-function Pages({ chapter, rich, lang, sheet, frame }: {
-  chapter: ChapterRef;
-  rich: RichChapter;
-  lang: Lang;
+function Pages({ chapter, rich, lang, next, label, done, onView, sheet, frame }: Props & {
   sheet: Sheet;
   frame: Parameters<Parameters<typeof BookStage>[0]["children"]>[1];
 }) {
   const t = useText();
-  const atoms = useMemo(
-    () => chapterAtoms(chapter, rich, lang, `/chapter/${chapter.classLevel}/${encodeURIComponent(chapter.subject)}/${chapter.number}`),
-    [chapter, rich, lang],
-  );
+  const atoms = useMemo(() => chapterAtoms(chapter, rich, lang, next, label), [chapter, rich, lang, next, label]);
   const measure = useRef<HTMLDivElement>(null);
   const [layout, setLayout] = useState<Layout | null>(null);
   const [place, setPlace] = useState("cover");
 
+  // An address such as #ratios opens that part. Otherwise the book opens where the student stopped.
   useEffect(() => {
+    const follow = () => {
+      const wanted = decodeURIComponent(window.location.hash.slice(1));
+      if (!rich.sections.some((section) => section.id === wanted) && wanted !== "revise") return false;
+      setPlace(wanted);
+      return true;
+    };
     const stored = readPlace(rich.id);
-    if (stored) setPlace(stored);
-  }, [rich.id]);
+    if (!follow() && stored) setPlace(stored);
+    window.addEventListener("hashchange", follow);
+    return () => window.removeEventListener("hashchange", follow);
+  }, [rich]);
 
   // Measures every piece at this page size, and again when a font arrives.
   useEffect(() => {
@@ -73,8 +89,15 @@ function Pages({ chapter, rich, lang, sheet, frame }: {
     setPlace(key);
     savePlace(rich.id, key);
   };
-  const links: PageLinks = { pageOf: (key) => pageOf(key), go: open };
+  const links: PageLinks = { pageOf, go: open, done };
   const firstOf = (page: number) => atoms[layout?.pages[page]?.[0]?.index ?? 0].key;
+
+  const start = spreadStart(pageOf(place) ?? 0, sheet.spread);
+  const view = [start, ...(sheet.spread ? [start + 1] : [])]
+    .flatMap((page) => layout?.pages[page] ?? [])
+    .map((item) => atoms[item.index].key)
+    .join("|");
+  useEffect(() => onView(view ? view.split("|") : []), [view, onView]);
 
   return (
     <>

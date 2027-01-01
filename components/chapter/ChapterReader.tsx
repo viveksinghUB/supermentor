@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { RichChapter } from "@/lib/chapters/types";
+import { LineIcon } from "@/components/LineIcon";
+import { ToolPills } from "@/components/tools/ToolPills";
 import { addSession } from "@/lib/progress";
 import type { ChapterRef, TopicPack } from "@/lib/types";
 import { BlockView, QuickCheck } from "./Blocks";
@@ -98,17 +100,19 @@ export function ChapterReader({
     <main className={styles.reader} data-aside={aside ? "yes" : undefined}>
       <header className={styles.head}>
         <Link
-          className={styles.back}
+          className="round-btn"
           href={`/chapters?class=${chapter.classLevel}&subject=${encodeURIComponent(chapter.subject)}`}
           aria-label={`Back to Class ${chapter.classLevel} ${chapter.subject} chapters`}
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6" /></svg>
+          <LineIcon name="back" />
         </Link>
         <div>
           <h1>{chapter.number}. {chapter.name}</h1>
           <p>Class {chapter.classLevel} {chapter.subject} · {read} of {rich.sections.length} parts read</p>
         </div>
       </header>
+
+      <ToolPills pack={pack} />
 
       <nav className={styles.pills} aria-label="Parts of this chapter">
         {parts.map((part, partIndex) => (

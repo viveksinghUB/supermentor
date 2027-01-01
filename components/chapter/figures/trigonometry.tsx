@@ -252,7 +252,7 @@ function Halves() {
     <div>
       {shape === "square" ? (
         <Canvas label="A square of side a cut along its diagonal. The diagonal is a root 2 and makes 45 degrees with each side.">
-          <rect x="205" y="60" width="230" height="230" fill="var(--surface)" stroke="var(--ink-soft)" strokeWidth="2" strokeDasharray="7 6" />
+          <rect x="205" y="60" width="230" height="230" fill="var(--board)" stroke="var(--ink-soft)" strokeWidth="2" strokeDasharray="7 6" />
           <path d="M205 290 H435 V60 Z" fill="var(--cyan-wash)" />
           <Arc at={[205, 290]} start={0} end={45} r={52} />
           <Arc at={[435, 60]} start={225} end={270} r={52} />
@@ -268,7 +268,7 @@ function Halves() {
         </Canvas>
       ) : (
         <Canvas label="An equilateral triangle of side 2a cut in half. The half has sides a, a root 3 and 2a, and angles 60 and 30 degrees.">
-          <path d="M180 300 H460 L320 57.5 Z" fill="var(--surface)" stroke="var(--ink-soft)" strokeWidth="2" strokeDasharray="7 6" />
+          <path d="M180 300 H460 L320 57.5 Z" fill="var(--board)" stroke="var(--ink-soft)" strokeWidth="2" strokeDasharray="7 6" />
           <path d="M180 300 H320 V57.5 Z" fill="var(--cyan-wash)" />
           <Arc at={[180, 300]} start={0} end={60} r={46} />
           <Arc at={[320, 57.5]} start={240} end={270} r={66} />

@@ -5,7 +5,6 @@ type BookCoverProps = {
 
 const PALETTE: Record<string, { sky: string; ground: string; ink: string }> = {
   Science: { sky: "#d7efe8", ground: "#1f6f62", ink: "#123f38" },
-  Mathematics: { sky: "#fdeecb", ground: "#b4420f", ink: "#5c2408" },
   Physics: { sky: "#dce6f7", ground: "#2a4578", ink: "#172848" },
   Chemistry: { sky: "#f6e4d6", ground: "#8a4b32", ink: "#4d2818" },
   Mathematics: { sky: "#fbe3dc", ground: "#c4503f", ink: "#6b2419" },
@@ -18,13 +17,7 @@ export function BookCover({ classLevel, subject }: BookCoverProps) {
     <svg className="book-art" viewBox="0 0 180 240" role="img" aria-label={`${subject}, Class ${classLevel}`}>
       <rect width="180" height="240" rx="10" fill={tone.sky} />
       <rect x="0" y="168" width="180" height="72" fill={tone.ground} />
-      {subject === "Mathematics" ? (
-        <>
-          <path d="M44 134H132V58z" fill="none" stroke={tone.ink} strokeWidth="3" strokeLinejoin="round" />
-          <path d="M120 134v-12h12" fill="none" stroke={tone.ink} strokeWidth="2" />
-          <path d="M66 134a22 22 0 0 0-5-15" fill="none" stroke={tone.ground} strokeWidth="3" />
-        </>
-      ) : subject === "Physics" ? (
+      {subject === "Physics" ? (
         <>
           <circle cx="90" cy="92" r="28" fill="none" stroke={tone.ink} strokeWidth="3" />
           <ellipse cx="90" cy="92" rx="46" ry="16" fill="none" stroke={tone.ink} strokeWidth="2" />

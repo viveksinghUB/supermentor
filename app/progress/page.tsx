@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { chaptersFor, subjectsFor } from "@/lib/curriculum";
+import { chaptersFor } from "@/lib/curriculum";
+import { subjectsFor } from "@/lib/subjects";
 import { chapterStatus, readWork, type WorkStore } from "@/lib/progress";
 
 export default function ProgressPage() {

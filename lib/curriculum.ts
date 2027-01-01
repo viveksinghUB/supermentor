@@ -49,11 +49,6 @@ export const CLASS_10_MATHS: ChapterRef[] = [
   ch(10, "Mathematics", 8, "Introduction to Trigonometry", "Trigonometry", "c10m-08", "full"),
 ];
 
-/** Subjects with at least one chapter, in shelf order. The first is the default. */
-export function subjectsFor(classLevel: number): string[] {
-  return [...new Set(ALL_CHAPTERS.filter((chapter) => chapter.classLevel === classLevel).map((chapter) => chapter.subject))];
-}
-
 const senior = (
   classLevel: 11 | 12,
   subject: string,

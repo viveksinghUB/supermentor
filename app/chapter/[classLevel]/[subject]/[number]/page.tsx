@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect } from "react";
 import { ChapterReader } from "@/components/chapter/ChapterReader";
+import { ChapterTutor } from "@/components/tutor/TutorPanel";
 import { getRichChapter } from "@/lib/chapters";
 import { findChapter } from "@/lib/curriculum";
 import { getPack } from "@/lib/packs";
@@ -34,7 +35,7 @@ export default function ChapterHomePage() {
   }
 
   const rich = getRichChapter(pack.id);
-  if (rich) return <ChapterReader chapter={chapter} rich={rich} pack={pack} />;
+  if (rich) return <ChapterReader chapter={chapter} rich={rich} pack={pack} aside={<ChapterTutor topicId={pack.id} />} />;
 
   const status = chapterStatus(chapter.classLevel, chapter.subject, chapter.number);
   const senior = chapter.classLevel >= 11;

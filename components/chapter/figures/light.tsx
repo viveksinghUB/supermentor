@@ -361,7 +361,7 @@ function MirrorLab() {
           <clipPath id={id}><rect width="640" height="360" /></clipPath>
         </defs>
         <g clipPath={`url(#${id})`}>
-          <rect x={plane} width={640 - plane} height="360" fill="var(--surface)" />
+          <rect x={plane} width={640 - plane} height="360" fill="var(--board)" />
           <Label x={632} y={346} anchor="end" size={15} fill="var(--ink-soft)">Behind the mirror</Label>
           <line x1="0" y1={AXIS} x2="640" y2={AXIS} stroke="var(--ink-soft)" strokeWidth="1.5" />
           <path d={surface} transform="translate(5 0)" fill="none" stroke="var(--line)" strokeWidth="8" />
@@ -676,7 +676,7 @@ function PencilInWater() {
             <stop offset="1" stopColor="#3b92c9" stopOpacity="0.6" />
           </linearGradient>
         </defs>
-        <rect width="640" height="360" fill="var(--surface)" />
+        <rect width="640" height="360" fill="var(--board)" />
         <rect y="316" width="640" height="44" fill="#c9a27c" />
         <ellipse cx="350" cy="328" rx="150" ry="11" fill="#000" opacity="0.14" />
         {water && <Dashed x1={meet[0]} y1={meet[1]} x2={real[0]} y2={real[1]} stroke="var(--ink-soft)" />}

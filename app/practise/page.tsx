@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
-import { chaptersFor, subjectsFor } from "@/lib/curriculum";
+import { chaptersFor } from "@/lib/curriculum";
+import { subjectsFor } from "@/lib/subjects";
 import { lastChapterTest, readWork } from "@/lib/progress";
 
 function PractiseInner() {

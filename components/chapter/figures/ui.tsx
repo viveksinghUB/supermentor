@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Rich } from "../Rich";
 import styles from "../chapter.module.css";
 
-/** SVG canvas. Every figure uses it, so each one scales to whatever holds it. */
+/** SVG canvas. The viz-svg class lets the live board draw it stroke by stroke. Every figure uses it, so each one scales to whatever holds it. */
 export function Canvas({
   label,
   width = 640,
@@ -17,7 +17,7 @@ export function Canvas({
   children: ReactNode;
 }) {
   return (
-    <svg className={styles.canvas} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label}>
+    <svg className={`viz-svg ${styles.canvas}`} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label}>
       {children}
     </svg>
   );

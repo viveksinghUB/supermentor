@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { BookCover } from "@/components/BookCover";
-import { chaptersFor, subjectsFor } from "@/lib/curriculum";
+import { chaptersFor } from "@/lib/curriculum";
+import { subjectsFor } from "@/lib/subjects";
 import { readWork, setClassLevel } from "@/lib/progress";
 
 function ShelfInner() {
@@ -19,7 +20,8 @@ function ShelfInner() {
   }, [params]);
 
   const books = useMemo(() => {
-    return subjectsFor(classLevel).map((subject) => ({
+    const subjects = subjectsFor(classLevel);
+    return subjects.map((subject) => ({
       subject,
       chapters: chaptersFor(classLevel, subject).length,
     }));

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { chaptersFor } from "@/lib/curriculum";
+import { chaptersFor, subjectsFor } from "@/lib/curriculum";
 import { chapterStatus, readWork, type WorkStore } from "@/lib/progress";
 
 export default function ProgressPage() {
@@ -16,7 +16,7 @@ export default function ProgressPage() {
 
   const empty = work.sessions.length === 0 && work.tests.length === 0;
   const classLevel = work.last?.classLevel ?? work.classLevel ?? 10;
-  const subject = classLevel >= 11 ? work.last?.subject ?? "Physics" : "Science";
+  const subject = work.last?.subject ?? subjectsFor(classLevel)[0];
   const chapters = chaptersFor(classLevel, subject);
   const weak = work.weak.filter((spot) => !spot.steady);
 
@@ -32,7 +32,7 @@ export default function ProgressPage() {
       ) : (
         <>
           <section className="card mt-5 p-5">
-            <h2 className="text-xl">Class {classLevel} chapters</h2>
+            <h2 className="text-xl">Class {classLevel} {subject} chapters</h2>
             <ul className="mt-4 space-y-3">
               {chapters.map((chapter) => {
                 const status = chapterStatus(chapter.classLevel, chapter.subject, chapter.number);

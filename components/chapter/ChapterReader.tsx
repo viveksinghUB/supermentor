@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { RichChapter } from "@/lib/chapters/types";
 import { addSession } from "@/lib/progress";
 import type { ChapterRef, TopicPack } from "@/lib/types";
@@ -21,7 +21,18 @@ function readDone(key: string): string[] {
   }
 }
 
-export function ChapterReader({ chapter, rich, pack }: { chapter: ChapterRef; rich: RichChapter; pack: TopicPack }) {
+export function ChapterReader({
+  chapter,
+  rich,
+  pack,
+  aside,
+}: {
+  chapter: ChapterRef;
+  rich: RichChapter;
+  pack: TopicPack;
+  /** Right-hand column on wide screens, and below the chapter on phones. Made for a tutor panel. */
+  aside?: ReactNode;
+}) {
   const key = `supermentor.reader.v1:${rich.id}`;
   const parts = [...rich.sections.map(({ id, title }) => ({ id, title })), { id: REVISE, title: "Revise and test" }];
   const [partId, setPartId] = useState(parts[0].id);
@@ -47,6 +58,7 @@ export function ChapterReader({ chapter, rich, pack }: { chapter: ChapterRef; ri
 
   const moved = useRef(false);
   useEffect(() => {
+    document.querySelector(`.${styles.pills} [aria-current]`)?.scrollIntoView({ block: "nearest", inline: "center" });
     if (!moved.current) return;
     moved.current = false;
     top.current?.focus({ preventScroll: true });
@@ -83,52 +95,46 @@ export function ChapterReader({ chapter, rich, pack }: { chapter: ChapterRef; ri
   const read = rich.sections.filter((item) => done.includes(item.id)).length;
 
   return (
-    <main className={styles.reader}>
-      <p className="crumb">
-        <Link href={`/shelf?class=${chapter.classLevel}`}>Class {chapter.classLevel}</Link>
-        <span> · </span>
-        <Link href={`/chapters?class=${chapter.classLevel}&subject=${encodeURIComponent(chapter.subject)}`}>{chapter.subject}</Link>
-        <span> · </span>
-        <span>Chapter {chapter.number}</span>
-      </p>
+    <main className={styles.reader} data-aside={aside ? "yes" : undefined}>
+      <header className={styles.head}>
+        <Link
+          className={styles.back}
+          href={`/chapters?class=${chapter.classLevel}&subject=${encodeURIComponent(chapter.subject)}`}
+          aria-label={`Back to Class ${chapter.classLevel} ${chapter.subject} chapters`}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6" /></svg>
+        </Link>
+        <div>
+          <h1>{chapter.number}. {chapter.name}</h1>
+          <p>Class {chapter.classLevel} {chapter.subject} · {read} of {rich.sections.length} parts read</p>
+        </div>
+      </header>
 
-      {index === 0 ? (
-        <header className={styles.hero}>
-          <div>
-            <h1>{chapter.name}</h1>
-            <p><Rich>{rich.tagline}</Rich></p>
-            <p className="muted">
-              {rich.sections.length} parts · about {rich.sections.reduce((sum, item) => sum + item.minutes, 0)} minutes
-            </p>
-          </div>
-          <Figure id={rich.hero} />
-        </header>
-      ) : (
-        <h1 className={styles.smallTitle}>{chapter.name}</h1>
-      )}
+      <nav className={styles.pills} aria-label="Parts of this chapter">
+        {parts.map((part, partIndex) => (
+          <button
+            key={part.id}
+            type="button"
+            aria-current={part.id === partId ? "step" : undefined}
+            data-done={done.includes(part.id) || undefined}
+            onClick={() => open(part.id)}
+          >
+            <span aria-hidden="true">{done.includes(part.id) ? "✓" : partIndex + 1}</span>
+            {part.title}
+            {done.includes(part.id) && <span className="sr-only"> (read)</span>}
+          </button>
+        ))}
+      </nav>
 
       <div className={styles.layout}>
-        <nav className={styles.outline} aria-label="Parts of this chapter">
-          <p>{read} of {rich.sections.length} parts read</p>
-          <div className={styles.progress}><span style={{ width: `${(read / rich.sections.length) * 100}%` }} /></div>
-          <ol>
-            {parts.map((part, partIndex) => (
-              <li key={part.id}>
-                <button
-                  type="button"
-                  aria-current={part.id === partId ? "step" : undefined}
-                  data-done={done.includes(part.id) || undefined}
-                  onClick={() => open(part.id)}
-                >
-                  <span aria-hidden="true">{done.includes(part.id) ? "✓" : partIndex + 1}</span>
-                  <span>{part.title}{done.includes(part.id) && <span className="sr-only"> (read)</span>}</span>
-                </button>
-              </li>
-            ))}
-          </ol>
-        </nav>
-
         <article className={styles.article} key={partId}>
+          {index === 0 && (
+            <div className={styles.hero}>
+              <Figure id={rich.hero} />
+              <p><Rich>{rich.tagline}</Rich></p>
+            </div>
+          )}
+          <div className={styles.page}>
           <p className="eyebrow">
             {section ? `Part ${index + 1} of ${rich.sections.length} · ${section.minutes} min` : "Last step"}
           </p>
@@ -137,11 +143,12 @@ export function ChapterReader({ chapter, rich, pack }: { chapter: ChapterRef; ri
             <>
               <p className={styles.goal}>By the end you can <Rich>{section.goal}</Rich></p>
               {section.blocks.map((block, blockIndex) => <BlockView key={blockIndex} block={block} />)}
-              <QuickCheck checks={section.checks} />
             </>
           ) : (
             <Revise rich={rich} />
           )}
+          </div>
+          {section && <QuickCheck checks={section.checks} />}
 
           <div className={styles.pager}>
             {index > 0 && (
@@ -162,6 +169,7 @@ export function ChapterReader({ chapter, rich, pack }: { chapter: ChapterRef; ri
             <a href={rich.book.url} target="_blank" rel="noreferrer">{rich.book.label}</a>.
           </p>
         </article>
+        {aside && <aside className={styles.aside}>{aside}</aside>}
       </div>
     </main>
   );

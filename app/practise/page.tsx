@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
-import { chaptersFor } from "@/lib/curriculum";
+import { chaptersFor, subjectsFor } from "@/lib/curriculum";
 import { lastChapterTest, readWork } from "@/lib/progress";
 
 function PractiseInner() {
@@ -55,9 +55,9 @@ function PractiseInner() {
           </button>
         ))}
       </div>
-      {classLevel >= 11 && (
+      {subjectsFor(classLevel).length > 1 && (
         <div className="mt-3 flex flex-wrap gap-2">
-          {["Physics", "Chemistry", "Biology"].map((item) => (
+          {subjectsFor(classLevel).map((item) => (
             <button key={item} type="button" className={`chip ${subject === item ? "chip-on" : ""}`} onClick={() => setSubject(item)}>
               {item}
             </button>

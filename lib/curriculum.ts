@@ -44,6 +44,16 @@ export const CLASS_10: ChapterRef[] = [
   ch(10, "Science", 13, "Our Environment", "Natural Resources", "c10-13", "open"),
 ];
 
+/** Chapter numbers follow the NCERT book. Only chapters that are written are listed. */
+export const CLASS_10_MATHS: ChapterRef[] = [
+  ch(10, "Mathematics", 8, "Introduction to Trigonometry", "Trigonometry", "c10m-08", "full"),
+];
+
+/** Subjects with at least one chapter, in shelf order. The first is the default. */
+export function subjectsFor(classLevel: number): string[] {
+  return [...new Set(ALL_CHAPTERS.filter((chapter) => chapter.classLevel === classLevel).map((chapter) => chapter.subject))];
+}
+
 const senior = (
   classLevel: 11 | 12,
   subject: string,
@@ -163,6 +173,7 @@ export const CLASS_12_BIOLOGY = senior(12, "Biology", [
 export const ALL_CHAPTERS: ChapterRef[] = [
   ...CLASS_9,
   ...CLASS_10,
+  ...CLASS_10_MATHS,
   ...CLASS_11_PHYSICS,
   ...CLASS_11_CHEMISTRY,
   ...CLASS_11_BIOLOGY,

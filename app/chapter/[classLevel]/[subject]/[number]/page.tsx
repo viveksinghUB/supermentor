@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect } from "react";
+import { ChapterReader } from "@/components/chapter/ChapterReader";
+import { getRichChapter } from "@/lib/chapters";
 import { findChapter } from "@/lib/curriculum";
 import { getPack } from "@/lib/packs";
 import { chapterStatus, rememberChapter } from "@/lib/progress";
@@ -30,6 +32,9 @@ export default function ChapterHomePage() {
   if (!chapter || !pack) {
     return <main className="mx-auto max-w-3xl px-4 py-8">This chapter is not in the list. Open Books and choose again.</main>;
   }
+
+  const rich = getRichChapter(pack.id);
+  if (rich) return <ChapterReader chapter={chapter} rich={rich} pack={pack} />;
 
   const status = chapterStatus(chapter.classLevel, chapter.subject, chapter.number);
   const senior = chapter.classLevel >= 11;

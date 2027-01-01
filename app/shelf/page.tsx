@@ -5,14 +5,8 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { BookCover } from "@/components/BookCover";
 import { chaptersFor } from "@/lib/curriculum";
+import { subjectsFor } from "@/lib/subjects";
 import { readWork, setClassLevel } from "@/lib/progress";
-
-const SUBJECTS: Record<number, string[]> = {
-  9: ["Science"],
-  10: ["Science"],
-  11: ["Physics", "Chemistry", "Biology"],
-  12: ["Physics", "Chemistry", "Biology"],
-};
 
 function ShelfInner() {
   const params = useSearchParams();
@@ -26,7 +20,7 @@ function ShelfInner() {
   }, [params]);
 
   const books = useMemo(() => {
-    const subjects = SUBJECTS[classLevel] ?? ["Science"];
+    const subjects = subjectsFor(classLevel);
     return subjects.map((subject) => ({
       subject,
       chapters: chaptersFor(classLevel, subject).length,
@@ -64,7 +58,7 @@ function ShelfInner() {
             <BookCover classLevel={classLevel} subject={book.subject} />
             <span className="book-meta">
               <strong>{book.subject}</strong>
-              <span>{book.chapters} chapters</span>
+              <span>{book.chapters} {book.chapters === 1 ? "chapter" : "chapters"}</span>
             </span>
           </Link>
         ))}

@@ -74,6 +74,15 @@ const FORMULAS: Record<string, FormulaItem[]> = {
     { name: "Lens formula", formula: "1/v − 1/u = 1/f", where: "f is positive for a convex lens and negative for a concave lens.", example: "f = 10 cm, u = −15 cm. 1/v = 1/10 − 1/15 = 1/30, so v = 30 cm." },
     { name: "Power of a lens", formula: "P = 1 ÷ f", where: "f in metres, P in dioptre (D).", example: "f = 0.5 m, so P = +2 D." },
   ],
+  "c10m-08": [
+    { name: "Sine", formula: "sin A = opposite ÷ hypotenuse", where: "Name the sides from angle A. cosec A = 1 ÷ sin A.", example: "Opposite 40, hypotenuse 41. sin A = 40/41." },
+    { name: "Cosine", formula: "cos A = adjacent ÷ hypotenuse", where: "sec A = 1 ÷ cos A.", example: "Adjacent 9, hypotenuse 41. cos A = 9/41." },
+    { name: "Tangent", formula: "tan A = opposite ÷ adjacent = sin A ÷ cos A", where: "cot A = 1 ÷ tan A. tan 90° is not defined.", example: "Opposite 40, adjacent 9. tan A = 40/9." },
+    { name: "Values of sin", formula: "0, 1/2, 1/√2, √3/2, 1", where: "At 0°, 30°, 45°, 60° and 90°. cos has the same values in reverse order.", example: "sin 30° = cos 60° = 1/2." },
+    { name: "First identity", formula: "sin²A + cos²A = 1", where: "True for every angle A.", example: "sin A = 0.6, so cos²A = 1 − 0.36 = 0.64 and cos A = 0.8." },
+    { name: "Second identity", formula: "1 + tan²A = sec²A", where: "For A from 0° up to, but not including, 90°.", example: "tan 45° = 1, so sec²45° = 2." },
+    { name: "Third identity", formula: "1 + cot²A = cosec²A", where: "For A above 0°, up to 90°.", example: "cot 30° = √3, so cosec²30° = 4." },
+  ],
   "c10-11": [
     { name: "Current", formula: "I = Q ÷ t", where: "Q: charge (C), t: time (s), I in ampere (A).", example: "10 C in 5 s is 2 A." },
     { name: "Potential difference", formula: "V = W ÷ Q", where: "W: work done (J), Q: charge (C), V in volt.", example: "24 J to move 2 C means V = 12 V." },

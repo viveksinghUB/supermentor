@@ -1,5 +1,6 @@
 import type { TopicPack } from "../types";
 import { CLASS_10_FULL } from "./class10-full";
+import { TRIGONOMETRY } from "./class10-maths";
 import { ELECTRICITY, LIGHT } from "./class10-full-b";
 import { ATOM, CELL, MOTION } from "./class9-full";
 import { OPEN_PACKS } from "./open";
@@ -12,6 +13,7 @@ export const PACKS: TopicPack[] = [
   ...CLASS_10_FULL,
   LIGHT,
   ELECTRICITY,
+  TRIGONOMETRY,
   CELL,
   MOTION,
   ATOM,

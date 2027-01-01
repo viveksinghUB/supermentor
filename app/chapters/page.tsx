@@ -35,7 +35,7 @@ function ChaptersInner() {
           <div>
             <h1 id="picker-title">Open a chapter</h1>
             <p>
-              Class {classLevel} {subject} · {chapters.length} chapters
+              Class {classLevel} {subject} · {chapters.length} {chapters.length === 1 ? "chapter" : "chapters"}
             </p>
           </div>
           <Link className="picker-close" href={`/shelf?class=${classLevel}`} aria-label="Back to books">

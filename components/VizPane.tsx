@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { Figure } from "./chapter/figures";
 
 type Props = {
   kind: string;
@@ -27,6 +28,12 @@ const captions: Record<string, string> = {
   "light:laws": "Angles from the normal",
   "light:mirror": "Concave and convex",
   "light:formula": "Mirror formula",
+  "light:refraction": "Light bends at a surface",
+  "light:lens": "Images in a lens",
+  "trig:overview": "Name the sides",
+  "trig:values": "Where 30°, 45° and 60° come from",
+  "trig:sweep": "From 0° to 90°",
+  "trig:identity": "Two squares that add to 1",
   "circuit:overview": "A closed path",
   "circuit:ohm": "Ohm’s law",
   "circuit:resist": "What changes resistance",
@@ -172,7 +179,19 @@ function resolveKind(kind: string, topicId?: string) {
   return kind;
 }
 
+/** Stages drawn by the full chapters' own figures. */
+const CHAPTER_FIGURES: Record<string, string> = {
+  "light:refraction": "light-refraction",
+  "light:lens": "light-lens-lab",
+  "trig:overview": "trig-sides",
+  "trig:values": "trig-halves",
+  "trig:sweep": "trig-sweep",
+  "trig:identity": "trig-identity",
+};
+
 function Diagram({ kind, stage, title }: { kind: string; stage: string; title: string }) {
+  const figure = CHAPTER_FIGURES[`${kind}:${stage}`];
+  if (figure) return <Figure id={figure} />;
   if (kind === "reaction") return <Reaction stage={stage} />;
   if (kind === "photosynthesis") return <Photosynthesis stage={stage} />;
   if (kind === "light") return <Light stage={stage} />;

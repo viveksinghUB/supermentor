@@ -47,6 +47,8 @@ export type ChatMessage = {
   id: string;
   role: "student" | "mentor" | "system";
   text: string;
+  /** Written by the AI, so it may hold the small markup that Rich draws. */
+  ai?: boolean;
 };
 
 export type DecisionRecord = {
@@ -111,6 +113,8 @@ export type TutorReply = {
   messages: Omit<ChatMessage, "id">[];
   state: TutorState;
   suggestions: string[];
+  /** True when the student asked something, so the AI may answer in place of the prepared text. */
+  open?: boolean;
 };
 
 export type ChapterRef = {

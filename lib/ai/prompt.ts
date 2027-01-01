@@ -1,0 +1,88 @@
+import { getRichChapter } from "@/lib/chapters";
+import type { TopicPack, TutorState } from "@/lib/types";
+import type { ModelMessage } from "./model";
+
+export type Turn = { role: "student" | "mentor"; text: string };
+export type Ask = "question" | "explain" | "summarize";
+
+const MAX_TURNS = 8;
+const MAX_TURN_LENGTH = 1500;
+
+function notes(pack: TopicPack) {
+  const rich = getRichChapter(pack.id);
+  const parts = [
+    ...pack.beats.map((beat, index) => `Step ${index + 1}: ${beat.title}\n${beat.text}`),
+    ...pack.followUps.map((item) => item.text),
+    `Common mix-ups:\n${pack.repairs.map((item) => `${item.title}: ${item.mixup}`).join("\n")}`,
+    `Exam tip: ${pack.examTip}`,
+  ];
+  if (rich) {
+    parts.push(
+      `Formulas:\n${rich.formulas.map((item) => `${item.label}: ${item.formula}`).join("\n")}`,
+      `Recap:\n${rich.recap.join("\n")}`,
+      `Where marks are lost:\n${rich.examTips.join("\n")}`,
+    );
+  }
+  return parts.join("\n\n");
+}
+
+function instructions(pack: TopicPack, state: TutorState) {
+  const step = pack.beats[Math.min(Math.max(Math.trunc(state.lessonStep) || 0, 0), pack.beats.length - 1)];
+  const repair = pack.repairs.find((item) => item.concept === state.repairConcept);
+  return `You are SuperMentor, a patient tutor for a Class ${pack.classLevel} CBSE student in India.
+The chapter is ${pack.subject}, Chapter ${pack.chapter}: ${pack.chapterName}. The topic is ${pack.topic}.
+The student is looking at the step "${step.title}".${repair ? ` They are repairing a weak idea: ${repair.title}.` : ""}
+
+How to answer
+- Answer the question that was asked, first. Then give the reason. Use one everyday example if it helps.
+- Keep it under 150 words unless the student asks for more. Use short sentences and words a school student knows.
+- Keep to the CBSE syllabus and NCERT terms. Trust the chapter notes below over your memory.
+- For a sum, show each step with units and end with the answer.
+- If you are not sure, say so. Never make up a fact, a marks scheme or a page number.
+- If the question is not about school study, say in one line that you help with this chapter, and suggest a question about it.
+- If the student seems upset or unsafe, be kind and ask them to talk to a parent, a teacher or another adult they trust.
+- Do not ask for personal details, and do not repeat any the student gives.
+
+Language
+- Reply in the language of the student's latest message. Reply in Hindi (Devanagari) to Hindi, and in simple Hinglish to Hindi typed in English letters.
+- If you are asked to explain a step or summarize, use the language of the chapter notes, unless the student has been writing in another.
+- In Hindi, use NCERT Hindi terms, with the English term in brackets the first time.
+
+Format
+- Plain text only: no headings, tables, LaTeX, code blocks or links.
+- You may use **bold** for a key term, and lines that start with "• " for a list.
+- Write maths with × and ÷, a fraction as [[top|bottom]], a power as x^{2}, a subscript as H_{2}O and a square root as \\r{2}.
+
+Chapter notes
+${notes(pack)}`;
+}
+
+/** Everything the model sees for one turn. */
+export function buildMessages(options: {
+  pack: TopicPack;
+  state: TutorState;
+  history: Turn[];
+  ask: Ask;
+  text: string;
+}): ModelMessage[] {
+  const { pack, state, ask } = options;
+  const step = pack.beats[Math.min(Math.max(Math.trunc(state.lessonStep) || 0, 0), pack.beats.length - 1)];
+  const question =
+    ask === "explain"
+      ? `Explain the step "${step.title}" in full, in a fresh way, with one everyday example.`
+      : ask === "summarize"
+        ? "Summarize this chapter as 5 to 7 short points I can revise from, then give one exam tip."
+        : options.text;
+
+  // Hosts expect the two sides to take turns, starting with the student.
+  const messages: ModelMessage[] = [];
+  const turns: Turn[] = [...options.history.slice(-MAX_TURNS), { role: "student", text: question }];
+  for (const turn of turns) {
+    const role = turn.role === "student" ? "user" : "assistant";
+    const content = turn.text.slice(0, turn.role === "student" ? 2000 : MAX_TURN_LENGTH);
+    const last = messages.at(-1);
+    if (last?.role === role) last.content += `\n\n${content}`;
+    else if (last || role === "user") messages.push({ role, content });
+  }
+  return [{ role: "system", content: instructions(pack, state) }, ...messages];
+}

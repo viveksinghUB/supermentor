@@ -512,6 +512,7 @@ select {
 .tutor-actions.is-small strong { font-size: 0.84rem; }
 .tutor-ask { display: flex; align-items: end; gap: 0.5rem; margin: 0 0.9rem 0.9rem; padding: 0.6rem 0.6rem 0.6rem 0.95rem; border: 1px solid var(--line); border-radius: 22px; }
 .tutor-ask textarea { flex: 1; min-width: 0; border: 0; outline: 0; resize: none; background: none; font-size: 0.96rem; }
+.tutor-note { margin: -0.4rem 0.9rem 0.7rem; color: var(--ink-soft); font-size: 0.78rem; text-align: center; }
 .tutor-ask .round-btn { width: 2.4rem; height: 2.4rem; }
 
 /* Question stats */

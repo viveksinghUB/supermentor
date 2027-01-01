@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { FormEvent, useEffect, useRef, useState } from "react";
+import { Rich } from "@/components/chapter/Rich";
 import { LineIcon } from "@/components/LineIcon";
+import { tidyAnswer } from "@/lib/ai/tidy";
 import { TutorAvatar } from "./TutorAvatar";
 import { useTutor, type Tutor } from "./useTutor";
 
@@ -61,7 +63,7 @@ export function TutorPanel({ tutor, onClose }: { tutor: Tutor; onClose?: () => v
         )}
       </header>
 
-      <div className="tutor-body" ref={scroller} aria-live="polite">
+      <div className="tutor-body" ref={scroller} aria-live="polite" aria-busy={busy}>
         {empty ? (
           <div className="tutor-welcome">
             <h2>How can I help with this chapter?</h2>
@@ -73,7 +75,7 @@ export function TutorPanel({ tutor, onClose }: { tutor: Tutor; onClose?: () => v
             const text = live ? message.text.replace(/\n\nA\. [\s\S]*$/, "") : message.text;
             return (
               <p key={message.id} className={`bubble is-${message.role}`}>
-                {text}
+                {message.ai ? <Rich>{tidyAnswer(text)}</Rich> : text}
               </p>
             );
           })
@@ -91,7 +93,7 @@ export function TutorPanel({ tutor, onClose }: { tutor: Tutor; onClose?: () => v
             })}
           </div>
         )}
-        {busy && <p className="bubble is-mentor is-typing" aria-label="Your tutor is answering"><i /><i /><i /></p>}
+        {busy && !messages.at(-1)?.ai && <p className="bubble is-mentor is-typing" aria-label="Your tutor is answering"><i /><i /><i /></p>}
         {!empty && !currentMcq && !busy && (
           <div className="tutor-chips">
             {suggestions
@@ -145,6 +147,7 @@ export function TutorPanel({ tutor, onClose }: { tutor: Tutor; onClose?: () => v
           <LineIcon name="up" />
         </button>
       </form>
+      <p className="tutor-note">Your tutor can make mistakes. Leave out names and phone numbers.</p>
     </section>
   );
 }

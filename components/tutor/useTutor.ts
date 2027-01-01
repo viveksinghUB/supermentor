@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { decideFamiliarity } from "@/lib/decision";
-import { notesForBeat } from "@/lib/notes";
 import { getPack } from "@/lib/packs";
 import { addSession, addWeakSpots, hasTopicSession, markSteady } from "@/lib/progress";
+import type { Ask } from "@/lib/ai/prompt";
 import { initialState } from "@/lib/tutor";
 import type { ChatMessage, Familiarity, TutorReply, TutorState } from "@/lib/types";
 
@@ -113,9 +113,14 @@ export function useTutor(topicId: string, { repair, path, step, confirm = false,
     text: string,
     override?: Familiarity,
     repairConcept?: string | null,
+    ask: Ask = "question",
   ) {
     if (!pack || busy) return;
     setBusy(true);
+    const history = messages
+      .filter((item) => item.role !== "system")
+      .slice(-8)
+      .map(({ role, text }) => ({ role, text: text.slice(0, 1500) }));
     if (text.trim()) add({ role: "student", text: text.trim() });
     try {
       const response = await fetch("/api/chat", {
@@ -128,8 +133,14 @@ export function useTutor(topicId: string, { repair, path, step, confirm = false,
           earlierSession: hasTopicSession(pack.id),
           override: override ?? null,
           repair: repairConcept ?? null,
+          ask,
+          history,
         }),
       });
+      if (response.ok && response.body && response.headers.get("content-type")?.includes("ndjson")) {
+        await readAnswer(response.body);
+        return;
+      }
       const data = (await response.json()) as TutorReply & { error?: string };
       if (!response.ok || !data.state) {
         add({ role: "mentor", text: data.error || "I could not answer just now. Try again in a moment." });
@@ -146,6 +157,44 @@ export function useTutor(topicId: string, { repair, path, step, confirm = false,
     } finally {
       setBusy(false);
     }
+  }
+
+  /** Shows an AI answer as it is written. */
+  async function readAnswer(body: ReadableStream<Uint8Array>) {
+    const id = nid();
+    const reader = body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let text = "";
+    let ended = false;
+    const show = () =>
+      setMessages((current) =>
+        current.some((item) => item.id === id)
+          ? current.map((item) => (item.id === id ? { ...item, text } : item))
+          : [...current, { id, role: "mentor", text, ai: true }],
+      );
+    try {
+      while (!ended) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() ?? "";
+        for (const line of lines) {
+          const event = JSON.parse(line) as { reply?: TutorReply; text?: string; done?: boolean };
+          if (event.reply) {
+            setState(event.reply.state);
+            setSuggestions(event.reply.suggestions);
+          }
+          if (event.text) text += event.text;
+          if (event.done) ended = true;
+        }
+        if (text) show();
+      }
+    } catch {
+      // Handled below: what has arrived stays on the page.
+    }
+    if (!ended) add({ role: "system", text: "The answer was cut off. Ask again to get the rest." });
   }
 
   function goToStep(next: number) {
@@ -184,17 +233,10 @@ export function useTutor(topicId: string, { repair, path, step, confirm = false,
     send: (text: string) => void sendWith(state, text),
     /** Explain the step that is on the board, in full. */
     explain: () => {
-      if (beat) add({ role: "student", text: `Explain: ${beat.title}` }, { role: "mentor", text: beat.text });
+      if (beat) void sendWith(state, `Explain: ${beat.title}`, undefined, null, "explain");
     },
-    /** The main point of every step, then the exam tip. */
-    summarize: () => {
-      if (!pack) return;
-      const points = pack.beats.map((item) => `• ${item.title}: ${notesForBeat(item, pack.topic).bullets[0]}`);
-      add(
-        { role: "student", text: "Summarize this chapter" },
-        { role: "mentor", text: `${points.join("\n\n")}\n\nExam tip: ${pack.examTip}` },
-      );
-    },
+    /** The main points of the chapter, then the exam tip. */
+    summarize: () => void sendWith(state, "Summarize this chapter", undefined, null, "summarize"),
     quiz: () => {
       if (!pack) return;
       recorded.current = false;

@@ -18,6 +18,11 @@ export function officialFile(chapter: ChapterRef, lang: Lang): string | undefine
   )?.file[lang];
 }
 
+/** Only these files may be fetched from NCERT. */
+export function isOfficialFile(file: string) {
+  return BOOKS.some((book) => Object.values(book.file).includes(file));
+}
+
 export function bookHref(chapter: Pick<ChapterRef, "classLevel" | "subject" | "number">) {
   return `/read/${chapter.classLevel}/${encodeURIComponent(chapter.subject)}/${chapter.number}`;
 }

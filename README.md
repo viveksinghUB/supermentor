@@ -37,4 +37,6 @@ Request limits are counted in each server's memory. They slow misuse but are not
 
 ## Book reader
 
-`/read` opens a chapter as a book with pages that turn. It shows either the app's own chapter, or the official NCERT PDF that the student downloaded and chose. That PDF stays in the student's browser. Do not add NCERT's files to this repository or pass them through the server.
+`/read` opens a chapter as a book with pages that turn. It shows either the app's own chapter or the official NCERT one.
+
+`/api/ncert/<file>` passes on the official PDFs listed in `lib/books`, unchanged and cached. NCERT's [website policy](https://ncert.nic.in/website-policies.php?ln=en) allows free reproduction with credit, so keep the credit line under the book. A notice printed in NCERT's Class 9 maths book says otherwise, and NCERT has not been asked. To stop showing the files, delete that route: students can still open a PDF they downloaded. Do not commit NCERT's files here.

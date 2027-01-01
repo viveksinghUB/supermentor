@@ -9,7 +9,7 @@ export default function ReadListPage() {
   return (
     <main className="page page-enter">
       <h1>Read the book</h1>
-      <p className="lead">Turn the pages of a chapter in English or Hindi, or open the NCERT PDF you downloaded.</p>
+      <p className="lead">Turn the pages of a chapter in English or Hindi, or read the official NCERT chapter.</p>
       <div className="book-shelf">
         {bookChapters().map((chapter) => (
           <Link key={chapter.topicId} className="book-card" href={bookHref(chapter)}>

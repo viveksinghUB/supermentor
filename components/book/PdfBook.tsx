@@ -14,37 +14,50 @@ import styles from "./book.module.css";
 
 const ZOOMS = [1, 1.5, 2];
 
-/** The official chapter, from the PDF a student downloaded. The file stays in their browser. */
+/** Gets the official PDF through the app's server, because NCERT does not let other sites read its files directly. */
+async function fetchOfficial(file: string) {
+  const answer = await fetch(`/api/ncert/${file}`);
+  if (!answer.ok) throw new Error(`status ${answer.status}`);
+  return answer.arrayBuffer();
+}
+
+/** The official chapter. It is kept in this browser after the first visit, and a student can also open their own download. */
 export function PdfBook({ chapter, rich, lang }: { chapter: ChapterRef; rich: RichChapter; lang: Lang }) {
   const t = useText();
   const key = `${rich.id}:${lang}`;
   const file = officialFile(chapter, lang);
   const [pdf, setPdf] = useState<OpenedPdf | null>(null);
-  const [state, setState] = useState<"looking" | "empty" | "opening" | "open">("looking");
+  const [state, setState] = useState<"looking" | "fetching" | "empty" | "opening" | "open">("looking");
   const [problem, setProblem] = useState<string | null>(null);
-  const [unsaved, setUnsaved] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [page, setPage] = useState(0);
   const [zoom, setZoom] = useState(1);
 
-  // A file opened on an earlier visit opens by itself.
+  // A file kept from an earlier visit opens by itself. Otherwise the official one is fetched.
   useEffect(() => {
     let closed = false;
     (async () => {
-      const stored = await loadPdf(key);
-      const opened = stored && (await openPdf(stored.data));
+      const stored = await loadPdf(key).catch(() => undefined);
+      if (!stored && file && !closed) setState("fetching");
+      const data = stored?.data ?? (file && !closed ? await fetchOfficial(file) : undefined);
+      const opened = data && (await openPdf(data));
       if (closed) return opened?.close();
       if (opened) {
         setPdf(opened);
         setPage(Math.min(opened.pages - 1, Number(readPlace(`${key}:pdf`)) || 0));
       }
       setState(opened ? "open" : "empty");
+      if (!stored && data && file) await savePdf(key, { name: file, data }).catch(() => {});
     })().catch(() => {
-      if (!closed) setState("empty");
+      if (closed) return;
+      setFailed(true);
+      setState("empty");
     });
     return () => {
       closed = true;
     };
-  }, [key]);
+  }, [key, file, attempt]);
 
   useEffect(() => () => pdf?.close(), [pdf]);
 
@@ -67,7 +80,7 @@ export function PdfBook({ chapter, rich, lang }: { chapter: ChapterRef; rich: Ri
       setZoom(1);
       savePlace(`${key}:pdf`, "0");
       setState("open");
-      setUnsaved(!(await savePdf(key, { name: chosen.name, data }).then(() => true, () => false)));
+      await savePdf(key, { name: chosen.name, data }).catch(() => {}); // it still opens when it cannot be kept
     } catch (error) {
       setProblem(say(error instanceof PdfError ? error.problem : "broken"));
       setState("empty");
@@ -77,15 +90,41 @@ export function PdfBook({ chapter, rich, lang }: { chapter: ChapterRef; rich: Ri
   async function forget() {
     await removePdf(key).catch(() => {});
     setPdf(null);
+    setFailed(false);
     setState("empty");
   }
 
   if (state === "looking") return <p className={styles.wait}>{t("Opening the book…", "पुस्तक खुल रही है…")}</p>;
 
+  if (state === "fetching") {
+    return (
+      <p className={styles.wait} role="status">
+        {t("Getting the chapter from NCERT. The first time can take up to a minute…", "NCERT से अध्याय आ रहा है। पहली बार में एक मिनट तक लग सकता है…")}
+      </p>
+    );
+  }
+
   if (!pdf || state !== "open") {
     return (
       <section className={styles.start}>
         <h2>{t("Read the official NCERT chapter here", "NCERT का असली अध्याय यहाँ पढ़िए")}</h2>
+        <p role="status">{failed && t("NCERT's website did not answer just now. Try again, or download the chapter yourself.", "NCERT की वेबसाइट ने अभी जवाब नहीं दिया। फिर कोशिश कीजिए, या अध्याय ख़ुद डाउनलोड कीजिए।")}</p>
+        {file && (
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={state === "opening"}
+            onClick={() => {
+              setFailed(false);
+              setProblem(null);
+              setState("looking");
+              setAttempt(attempt + 1);
+            }}
+          >
+            {failed ? t("Try again", "फिर कोशिश कीजिए") : t("Open the chapter", "अध्याय खोलिए")}
+          </button>
+        )}
+        <h3>{t("Or use your own download", "या अपनी डाउनलोड की हुई फ़ाइल खोलिए")}</h3>
         <ol>
           <li>
             <p>
@@ -135,10 +174,8 @@ export function PdfBook({ chapter, rich, lang }: { chapter: ChapterRef; rich: Ri
         }
       </BookStage>
       <p className={styles.note}>
-        {unsaved
-          ? t("This browser could not keep the file, so choose it again next time.", "यह ब्राउज़र फ़ाइल नहीं रख सका, इसलिए अगली बार इसे फिर चुनिए।")
-          : t("This PDF is kept only in this browser.", "यह PDF सिर्फ़ इसी ब्राउज़र में रखी है।")}{" "}
-        <button type="button" onClick={forget}>{t("Remove it", "इसे हटाइए")}</button>
+        {t("Source:", "स्रोत:")} <a href={rich.book.url} target="_blank" rel="noreferrer">{rich.book.label}</a>{t(". © NCERT. This app is not run by NCERT.", "। © NCERT। यह ऐप NCERT का नहीं है।")}{" "}
+        <button type="button" onClick={forget}>{t("Use another file", "दूसरी फ़ाइल चुनिए")}</button>
       </p>
     </>
   );

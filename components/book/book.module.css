@@ -1,5 +1,7 @@
 /* The reader fills the screen under its header. --chrome is everything else on the page. */
 .reader { --chrome: 5.6rem; max-width: 1320px; margin: 0 auto; padding: 1rem 1.25rem; }
+/* Leaves room for the credit under an NCERT book, which must stay in view. */
+.reader:has(.note) { --chrome: 8.2rem; }
 .head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.9rem; }
 .head h1 { margin: 0; font-size: clamp(1.15rem, 2vw, 1.45rem); }
 .head > div:first-of-type { flex: 1 1 14rem; min-width: 0; }
@@ -76,6 +78,9 @@
 
 .start { max-width: 40rem; margin: 2rem auto; }
 .start h2 { margin: 0; font-size: 1.5rem; }
+.start h3 { margin: 2rem 0 0; font-size: 1.1rem; }
+.start > p { margin: 0.6rem 0; }
+.start > p:empty { margin: 0.4rem 0; }
 .start ol { display: grid; gap: 1.5rem; margin: 1.25rem 0 0; padding-left: 1.4rem; list-style: decimal; }
 .start p { margin: 0 0 0.7rem; }
 .picker { padding: 1.25rem; border: 2px dashed var(--line); border-radius: 18px; text-align: center; }
@@ -85,6 +90,7 @@
 .picker .problem, .problem { color: var(--repair); }
 .problem:empty { display: none; }
 .note { margin: 0.6rem 0 0; color: var(--ink-soft); font-size: 0.9rem; text-align: center; }
+.note a { color: var(--primary); text-decoration: underline; }
 .note button { padding: 0.3rem; border: 0; background: none; color: var(--primary); text-decoration: underline; }
 .wait { margin: 3rem 0; text-align: center; color: var(--ink-soft); }
 

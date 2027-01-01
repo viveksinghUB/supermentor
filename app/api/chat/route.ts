@@ -77,6 +77,7 @@ export async function POST(request: Request) {
     repair?: string | null;
     ask?: string;
     history?: unknown;
+    lang?: string;
   };
 
   try {
@@ -115,7 +116,14 @@ export async function POST(request: Request) {
     json({ ...reply, messages: [{ role: "system", text: BUSY_NOTE }, ...reply.messages] } satisfies TutorReply);
   if (!allowAi(visitor)) return fromNotes();
   try {
-    const messages = buildMessages({ pack, state: reply.state, history: readHistory(body.history), ask, text });
+    const messages = buildMessages({
+      pack,
+      state: reply.state,
+      history: readHistory(body.history),
+      ask,
+      text,
+      hindi: body.lang === "hi",
+    });
     return stream(reply, await startAnswer(messages, request.signal));
   } catch (error) {
     console.error("AI answer failed:", error);

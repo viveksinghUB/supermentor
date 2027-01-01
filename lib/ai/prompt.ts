@@ -26,7 +26,7 @@ function notes(pack: TopicPack) {
   return parts.join("\n\n");
 }
 
-function instructions(pack: TopicPack, state: TutorState) {
+function instructions(pack: TopicPack, state: TutorState, hindi: boolean) {
   const step = pack.beats[Math.min(Math.max(Math.trunc(state.lessonStep) || 0, 0), pack.beats.length - 1)];
   const repair = pack.repairs.find((item) => item.concept === state.repairConcept);
   return `You are SuperMentor, a patient tutor for a Class ${pack.classLevel} CBSE student in India.
@@ -45,7 +45,7 @@ How to answer
 
 Language
 - Reply in the language of the student's latest message. Reply in Hindi (Devanagari) to Hindi, and in simple Hinglish to Hindi typed in English letters.
-- If you are asked to explain a step or summarize, use the language of the chapter notes, unless the student has been writing in another.
+- The student reads the chapter in ${hindi ? "Hindi" : "English"}. Use that language when you explain a step, summarize, or answer a ready-made question such as "Why does this happen?".
 - In Hindi, use NCERT Hindi terms, with the English term in brackets the first time.
 
 Format
@@ -64,6 +64,8 @@ export function buildMessages(options: {
   history: Turn[];
   ask: Ask;
   text: string;
+  /** The student reads the chapter in Hindi. */
+  hindi: boolean;
 }): ModelMessage[] {
   const { pack, state, ask } = options;
   const step = pack.beats[Math.min(Math.max(Math.trunc(state.lessonStep) || 0, 0), pack.beats.length - 1)];
@@ -84,5 +86,5 @@ export function buildMessages(options: {
     if (last?.role === role) last.content += `\n\n${content}`;
     else if (last || role === "user") messages.push({ role, content });
   }
-  return [{ role: "system", content: instructions(pack, state) }, ...messages];
+  return [{ role: "system", content: instructions(pack, state, options.hindi) }, ...messages];
 }

@@ -135,6 +135,8 @@ export function useTutor(topicId: string, { repair, path, step, confirm = false,
           repair: repairConcept ?? null,
           ask,
           history,
+          // The reading language chosen in the chapter reader.
+          lang: window.localStorage.getItem("supermentor.lang") === "hi" ? "hi" : "en",
         }),
       });
       if (response.ok && response.body && response.headers.get("content-type")?.includes("ndjson")) {

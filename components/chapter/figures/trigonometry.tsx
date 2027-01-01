@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ComponentType } from "react";
+import { useText } from "../lang";
 import { Rich } from "../Rich";
 import styles from "../chapter.module.css";
 import { Canvas, Controls, Readouts, Says, Segments, Slider } from "./ui";
@@ -69,10 +70,11 @@ function Arc({ at, start, end, r = 42 }: { at: Point; start: number; end: number
 /* ---------- Measuring a tower ---------- */
 
 function Hero() {
+  const t = useText();
   const eye: Point = [150, 318];
   const top: Point = [470, 84];
   return (
-    <Canvas label="A student stands back from a tall stone tower and looks up at its top along a dashed line that makes an angle with the ground." height={420}>
+    <Canvas label={t("A student stands back from a tall stone tower and looks up at its top along a dashed line that makes an angle with the ground.", "एक विद्यार्थी ऊँची मीनार से दूर खड़ा उसकी चोटी को देख रहा है। टूटी रेखा ज़मीन की दिशा से कोण A बनाती है।")} height={420}>
       <rect width="640" height="420" fill="#cdeaf0" />
       <rect y="210" width="640" height="210" fill="#e9f4e4" opacity="0.6" />
       <circle cx="112" cy="86" r="34" fill="#ffd978" />
@@ -134,7 +136,7 @@ function Hero() {
       <Tag at={[252, 298]} size={26}>A</Tag>
       <line x1="534" y1="84" x2="534" y2="366" stroke={INK} strokeWidth="2.5" />
       <path d="M524 84 h20 M524 366 h20" stroke={INK} strokeWidth="2.5" />
-      <Tag at={[632, 232]} anchor="end" size={24}>height?</Tag>
+      <Tag at={[632, 232]} anchor="end" size={24}>{t("height?", "ऊँचाई?")}</Tag>
     </Canvas>
   );
 }
@@ -142,13 +144,14 @@ function Hero() {
 /* ---------- Name the sides, and see that size does not matter ---------- */
 
 type Ratio = "sin" | "cos" | "tan";
-const RATIOS: Record<Ratio, { top: "opp" | "adj"; bottom: "adj" | "hyp"; words: string }> = {
-  sin: { top: "opp", bottom: "hyp", words: "opposite ÷ hypotenuse" },
-  cos: { top: "adj", bottom: "hyp", words: "adjacent ÷ hypotenuse" },
-  tan: { top: "opp", bottom: "adj", words: "opposite ÷ adjacent" },
+const RATIOS: Record<Ratio, { top: "opp" | "adj"; bottom: "adj" | "hyp" }> = {
+  sin: { top: "opp", bottom: "hyp" },
+  cos: { top: "adj", bottom: "hyp" },
+  tan: { top: "opp", bottom: "adj" },
 };
 
 function Sides() {
+  const t = useText();
   const [angle, setAngle] = useState(35);
   const [size, setSize] = useState(8);
   const [stand, setStand] = useState<"A" | "C">("A");
@@ -171,13 +174,13 @@ function Sides() {
   const dim = (side: "opp" | "adj" | "hyp") => use.top !== side && use.bottom !== side;
   const upright = stand === "A" ? "opp" : "adj";
   const flat = stand === "A" ? "adj" : "opp";
-  const names = { opp: "opposite", adj: "adjacent", hyp: "hypotenuse" };
+  const names = { opp: t("opposite", "सम्मुख"), adj: t("adjacent", "संलग्न"), hyp: t("hypotenuse", "कर्ण") };
   const colors = { opp: OPP, adj: ADJ, hyp: HYP };
   const value = lengths[use.top] / lengths[use.bottom];
 
   return (
     <div>
-      <Canvas label={`Right triangle with a ${here} degree angle at ${stand}. Opposite, adjacent and hypotenuse are labelled from there.`}>
+      <Canvas label={t(`Right triangle with a ${here} degree angle at ${stand}. Opposite, adjacent and hypotenuse are labelled from there.`, `समकोण त्रिभुज, ${stand} पर ${here}° का कोण। सम्मुख, संलग्न और कर्ण के नाम वहीं से लिखे हैं।`)}>
         {stand === "A" ? <Arc at={A} start={0} end={angle} /> : <Arc at={C} start={180 + angle} end={270} />}
         <RightAngle at={B} />
         <Side from={A} to={B} color={colors[flat]} dim={dim(flat)} />
@@ -185,38 +188,41 @@ function Sides() {
         <Side from={A} to={C} color={HYP} dim={dim("hyp")} />
         <Tag at={[320, 346]} color={colors[flat]}>{names[flat]}</Tag>
         <Tag at={[B[0] + 14, (B[1] + C[1]) / 2 + 6]} color={colors[upright]} anchor="start">{names[upright]}</Tag>
-        <Tag at={[(A[0] + C[0]) / 2 - 14, (A[1] + C[1]) / 2 - 10]} color={HYP} anchor="end">hypotenuse</Tag>
+        <Tag at={[(A[0] + C[0]) / 2 - 14, (A[1] + C[1]) / 2 - 10]} color={HYP} anchor="end">{names.hyp}</Tag>
         <Tag at={[A[0] - 16, 326]} size={22}>A</Tag>
         <Tag at={[B[0] + 16, 326]} size={22}>B</Tag>
         <Tag at={[C[0] + 4, C[1] - 12]} size={22}>C</Tag>
       </Canvas>
       <Controls>
         <Segments
-          label="Which angle you stand at"
+          label={t("Which angle you stand at", "आप किस कोण पर खड़े हैं")}
           value={stand}
           onChange={setStand}
-          options={[{ value: "A", label: "Stand at A" }, { value: "C", label: "Stand at C" }]}
+          options={[{ value: "A", label: t("Stand at A", "A पर खड़े हों") }, { value: "C", label: t("Stand at C", "C पर खड़े हों") }]}
         />
         <Segments
-          label="Ratio"
+          label={t("Ratio", "अनुपात")}
           value={ratio}
           onChange={setRatio}
           options={[{ value: "sin", label: "sin" }, { value: "cos", label: "cos" }, { value: "tan", label: "tan" }]}
         />
       </Controls>
       <Controls>
-        <Slider label="Angle A" value={angle} min={20} max={70} unit="°" onChange={setAngle} />
-        <Slider label="Hypotenuse" value={size} min={4} max={10} unit=" cm" onChange={setSize} />
+        <Slider label={t("Angle A", "कोण A")} value={angle} min={20} max={70} unit="°" onChange={setAngle} />
+        <Slider label={t("Hypotenuse", "कर्ण")} value={size} min={4} max={10} unit=" cm" onChange={setSize} />
       </Controls>
       <Readouts
         items={[
-          { label: "Opposite", value: `${lengths.opp.toFixed(1)} cm`, tone: "a" },
-          { label: "Adjacent", value: `${lengths.adj.toFixed(1)} cm`, tone: "b" },
-          { label: "Hypotenuse", value: `${size} cm`, tone: "c" },
+          { label: t("Opposite", "सम्मुख भुजा"), value: `${lengths.opp.toFixed(1)} cm`, tone: "a" },
+          { label: t("Adjacent", "संलग्न भुजा"), value: `${lengths.adj.toFixed(1)} cm`, tone: "b" },
+          { label: t("Hypotenuse", "कर्ण"), value: `${size} cm`, tone: "c" },
           { label: `${ratio} *${stand}*`, value: value.toFixed(3) },
         ]}
       />
-      <Says>{`${ratio} ${here}° = ${use.words} ≈ **${value.toFixed(3)}**. It changes with the angle, and not with the size.`}</Says>
+      <Says>{t(
+        `${ratio} ${here}° = ${names[use.top]} ÷ ${names[use.bottom]} ≈ **${value.toFixed(3)}**. It changes with the angle, and not with the size.`,
+        `${ratio} ${here}° = ${names[use.top]} ÷ ${names[use.bottom]} ≈ **${value.toFixed(3)}**। यह कोण के साथ बदलता है, आकार के साथ नहीं।`,
+      )}</Says>
     </div>
   );
 }
@@ -224,11 +230,12 @@ function Sides() {
 /* ---------- A 20-21-29 triangle with one side missing ---------- */
 
 function MissingSide() {
+  const t = useText();
   const A: Point = [180, 300];
   const B: Point = [420, 300];
   const C: Point = [420, 48];
   return (
-    <Canvas label="Right triangle with adjacent side 20k, hypotenuse 29k and an unknown opposite side." height={350}>
+    <Canvas label={t("Right triangle with adjacent side 20k, hypotenuse 29k and an unknown opposite side.", "समकोण त्रिभुज: संलग्न भुजा 20k, कर्ण 29k, और सम्मुख भुजा अज्ञात।")} height={350}>
       <Arc at={A} start={0} end={(Math.atan2(21, 20) * 180) / Math.PI} />
       <RightAngle at={B} />
       <Side from={A} to={B} color={ADJ} />
@@ -247,11 +254,12 @@ function MissingSide() {
 /* ---------- Where 30, 45 and 60 come from ---------- */
 
 function Halves() {
+  const t = useText();
   const [shape, setShape] = useState<"square" | "triangle">("square");
   return (
     <div>
       {shape === "square" ? (
-        <Canvas label="A square of side a cut along its diagonal. The diagonal is a root 2 and makes 45 degrees with each side.">
+        <Canvas label={t("A square of side a cut along its diagonal. The diagonal is a root 2 and makes 45 degrees with each side.", "भुजा a का वर्ग विकर्ण पर कटा है। विकर्ण a√2 है और हर भुजा से 45° का कोण बनाता है।")}>
           <rect x="205" y="60" width="230" height="230" fill="var(--board)" stroke="var(--ink-soft)" strokeWidth="2" strokeDasharray="7 6" />
           <path d="M205 290 H435 V60 Z" fill="var(--cyan-wash)" />
           <Arc at={[205, 290]} start={0} end={45} r={52} />
@@ -267,7 +275,7 @@ function Halves() {
           <Tag at={[412, 142]} size={20}>45°</Tag>
         </Canvas>
       ) : (
-        <Canvas label="An equilateral triangle of side 2a cut in half. The half has sides a, a root 3 and 2a, and angles 60 and 30 degrees.">
+        <Canvas label={t("An equilateral triangle of side 2a cut in half. The half has sides a, a root 3 and 2a, and angles 60 and 30 degrees.", "भुजा 2a का समबाहु त्रिभुज आधा कटा है। आधे की भुजाएँ a, a√3 और 2a हैं, और कोण 60° और 30° हैं।")}>
           <path d="M180 300 H460 L320 57.5 Z" fill="var(--board)" stroke="var(--ink-soft)" strokeWidth="2" strokeDasharray="7 6" />
           <path d="M180 300 H320 V57.5 Z" fill="var(--cyan-wash)" />
           <Arc at={[180, 300]} start={0} end={60} r={46} />
@@ -286,10 +294,10 @@ function Halves() {
       )}
       <Controls>
         <Segments
-          label="Shape to cut"
+          label={t("Shape to cut", "कौन-सी आकृति काटें")}
           value={shape}
           onChange={setShape}
-          options={[{ value: "square", label: "Half a square: 45°" }, { value: "triangle", label: "Half a triangle: 30° and 60°" }]}
+          options={[{ value: "square", label: t("Half a square: 45°", "आधा वर्ग: 45°") }, { value: "triangle", label: t("Half a triangle: 30° and 60°", "आधा त्रिभुज: 30° और 60°") }]}
         />
       </Controls>
     </div>
@@ -298,33 +306,37 @@ function Halves() {
 
 /* ---------- 0 to 90 with the long side fixed at 1 ---------- */
 
+const ND = "not defined";
+const ND_HI = "परिभाषित नहीं";
+
 const EXACT: Record<number, { sin: string; cos: string; tan: string }> = {
   0: { sin: "0", cos: "1", tan: "0" },
   30: { sin: "[[1|2]]", cos: "[[\\r{3}|2]]", tan: "[[1|\\r{3}]]" },
   45: { sin: "[[1|\\r{2}]]", cos: "[[1|\\r{2}]]", tan: "1" },
   60: { sin: "[[\\r{3}|2]]", cos: "[[1|2]]", tan: "\\r{3}" },
-  90: { sin: "1", cos: "0", tan: "not defined" },
+  90: { sin: "1", cos: "0", tan: ND },
 };
 
 function Sweep() {
+  const t = useText();
   const [angle, setAngle] = useState(30);
   const O: Point = [170, 322];
   const r = 280;
   const P: Point = [O[0] + r * Math.cos(rad(angle)), O[1] - r * Math.sin(rad(angle))];
   const foot: Point = [P[0], O[1]];
   const exact = EXACT[angle];
-  const show = (name: Ratio) => exact?.[name] ?? Math[name](rad(angle)).toFixed(3);
+  const show = (name: Ratio) => (exact?.[name] === ND ? t(ND, ND_HI) : exact?.[name] ?? Math[name](rad(angle)).toFixed(3));
   const says =
     angle === 0
-      ? "At 0° the height has closed to nothing. So sin 0° = 0, and the base fills the whole length: cos 0° = 1."
+      ? t("At 0° the height has closed to nothing. So sin 0° = 0, and the base fills the whole length: cos 0° = 1.", "0° पर ऊँचाई शून्य हो गई। इसलिए sin 0° = 0, और आधार पूरी लंबाई के बराबर है: cos 0° = 1।")
       : angle === 90
-        ? "At 90° the base has closed to nothing. So cos 90° = 0, and tan 90° would divide by 0. It is not defined."
+        ? t("At 90° the base has closed to nothing. So cos 90° = 0, and tan 90° would divide by 0. It is not defined.", "90° पर आधार शून्य हो गया। इसलिए cos 90° = 0, और tan 90° में 0 से भाग देना पड़ेगा। वह परिभाषित नहीं है।")
         : angle > 75
-          ? "The base is almost gone, so tan is growing very fast."
-          : "Open the angle and the height grows while the base shrinks.";
+          ? t("The base is almost gone, so tan is growing very fast.", "आधार लगभग ख़त्म हो गया है, इसलिए tan बहुत तेज़ी से बढ़ रहा है।")
+          : t("Open the angle and the height grows while the base shrinks.", "कोण खोलने पर ऊँचाई बढ़ती है और आधार घटता है।");
   return (
     <div>
-      <Canvas label={`Quarter circle of radius 1 with the angle at ${angle} degrees. The height is sine and the base is cosine.`}>
+      <Canvas label={t(`Quarter circle of radius 1 with the angle at ${angle} degrees. The height is sine and the base is cosine.`, `त्रिज्या 1 का चौथाई वृत्त, कोण ${angle}°। ऊँचाई sin है और आधार cos है।`)}>
         <path d={`M${O[0] + r} ${O[1]} A${r} ${r} 0 0 0 ${O[0]} ${O[1] - r}`} fill="none" stroke="var(--ink-soft)" strokeWidth="2" strokeDasharray="5 6" />
         <path d={`M${O[0]} ${O[1]} H${O[0] + r} M${O[0]} ${O[1]} V${O[1] - r}`} stroke="var(--line)" strokeWidth="2" />
         {[0, 30, 45, 60, 90].map((mark) => (
@@ -351,9 +363,9 @@ function Sweep() {
         {angle > 12 && <Tag at={[(O[0] + P[0]) / 2 - 14, (O[1] + P[1]) / 2 - 8]} color={HYP} anchor="end">1</Tag>}
       </Canvas>
       <Controls>
-        <Slider label="Angle A" value={angle} min={0} max={90} unit="°" onChange={setAngle} />
+        <Slider label={t("Angle A", "कोण A")} value={angle} min={0} max={90} unit="°" onChange={setAngle} />
         <Segments
-          label="Jump to a special angle"
+          label={t("Jump to a special angle", "विशेष कोण पर जाइए")}
           value={String(angle)}
           onChange={(value) => setAngle(Number(value))}
           options={[0, 30, 45, 60, 90].map((mark) => ({ value: String(mark), label: `${mark}°` }))}
@@ -374,7 +386,6 @@ function Sweep() {
 /* ---------- The value table, with recall ---------- */
 
 const ANGLES = [0, 30, 45, 60, 90];
-const ND = "not defined";
 const ROWS: { name: string; values: string[] }[] = [
   ...(["sin", "cos", "tan"] as const).map((name) => ({ name, values: ANGLES.map((angle) => EXACT[angle][name]) })),
   { name: "cosec", values: [ND, "2", "\\r{2}", "[[2|\\r{3}]]", "1"] },
@@ -383,11 +394,12 @@ const ROWS: { name: string; values: string[] }[] = [
 ];
 
 function ValueTable() {
+  const t = useText();
   const [recall, setRecall] = useState(false);
   const [open, setOpen] = useState<string[]>([]);
   return (
     <div>
-      <div className={`${styles.tableWrap} ${styles.values}`} tabIndex={0} role="region" aria-label="Values of the six ratios">
+      <div className={`${styles.tableWrap} ${styles.values}`} tabIndex={0} role="region" aria-label={t("Values of the six ratios", "छह अनुपातों के मान")}>
         <table>
           <thead>
             <tr>
@@ -404,9 +416,9 @@ function ValueTable() {
                   return (
                     <td key={id}>
                       {recall && !open.includes(id) ? (
-                        <button type="button" aria-label={`Show ${row.name} ${ANGLES[index]} degrees`} onClick={() => setOpen([...open, id])}>?</button>
+                        <button type="button" aria-label={t(`Show ${row.name} ${ANGLES[index]} degrees`, `${row.name} ${ANGLES[index]}° का मान दिखाइए`)} onClick={() => setOpen([...open, id])}>?</button>
                       ) : (
-                        <Rich>{value}</Rich>
+                        <Rich>{value === ND ? t(ND, ND_HI) : value}</Rich>
                       )}
                     </td>
                   );
@@ -426,7 +438,7 @@ function ValueTable() {
             setOpen([]);
           }}
         >
-          {recall ? "Show the table" : "Hide and recall"}
+          {recall ? t("Show the table", "सारणी दिखाइए") : t("Hide and recall", "छिपाकर याद कीजिए")}
         </button>
       </Controls>
     </div>
@@ -436,11 +448,12 @@ function ValueTable() {
 /* ---------- Ladder on a wall ---------- */
 
 function Ladder() {
+  const t = useText();
   const foot: Point = [255, 318];
   const top: Point = [395, 318 - 140 * Math.sqrt(3)];
   const rungs = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9];
   return (
-    <Canvas label="A 6 metre ladder leans on a brick wall and makes 60 degrees with the ground. The height it reaches is unknown.">
+    <Canvas label={t("A 6 metre ladder leans on a brick wall and makes 60 degrees with the ground. The height it reaches is unknown.", "6 मीटर की सीढ़ी दीवार पर टिकी है और ज़मीन से 60° का कोण बनाती है। ऊँचाई अज्ञात है।")}>
       <rect width="640" height="360" fill="#e3f3f6" />
       <rect x="402" y="20" width="238" height="298" fill="#e2a783" />
       <g stroke="#f4d9c6" strokeWidth="2.5">
@@ -472,8 +485,8 @@ function Ladder() {
       <Side from={[foot[0], 322]} to={[398, 322]} color={ADJ} />
       <Side from={[402, 318]} to={[402, top[1]]} color={OPP} />
       <Tag at={[302, 176]} color={HYP} size={24} anchor="end">6 m</Tag>
-      <Tag at={[416, 206]} color={OPP} size={24} anchor="start">height?</Tag>
-      <Tag at={[328, 350]} color={ADJ} size={22}>distance?</Tag>
+      <Tag at={[416, 206]} color={OPP} size={24} anchor="start">{t("height?", "ऊँचाई?")}</Tag>
+      <Tag at={[328, 350]} color={ADJ} size={22}>{t("distance?", "दूरी?")}</Tag>
       <Tag at={[326, 302]} size={20}>60°</Tag>
     </Canvas>
   );
@@ -482,6 +495,7 @@ function Ladder() {
 /* ---------- sin² + cos² fills one square ---------- */
 
 function Identity() {
+  const t = useText();
   const [angle, setAngle] = useState(40);
   const sin = Math.sin(rad(angle));
   const cos = Math.cos(rad(angle));
@@ -496,7 +510,7 @@ function Identity() {
   const cosText = (1 - Number(sinText)).toFixed(2);
   return (
     <div>
-      <Canvas label={`Right triangle with long side 1 beside a unit square. Sine squared fills ${sinText} of the square and cosine squared fills ${cosText}.`}>
+      <Canvas label={t(`Right triangle with long side 1 beside a unit square. Sine squared fills ${sinText} of the square and cosine squared fills ${cosText}.`, `कर्ण 1 वाला समकोण त्रिभुज और भुजा 1 का वर्ग। वर्ग का ${sinText} भाग sin² है और ${cosText} भाग cos² है।`)}>
         <Arc at={A} start={0} end={angle} />
         <RightAngle at={B} />
         <Side from={A} to={B} color={ADJ} />
@@ -515,9 +529,9 @@ function Identity() {
         <Tag at={[616, 191]}>1</Tag>
       </Canvas>
       <Controls>
-        <Slider label="Angle A" value={angle} min={20} max={70} unit="°" onChange={setAngle} />
+        <Slider label={t("Angle A", "कोण A")} value={angle} min={20} max={70} unit="°" onChange={setAngle} />
       </Controls>
-      <Says>{`${sinText} + ${cosText} = **1**, whatever the angle.`}</Says>
+      <Says>{t(`${sinText} + ${cosText} = **1**, whatever the angle.`, `${sinText} + ${cosText} = **1**, कोण चाहे कुछ भी हो।`)}</Says>
     </div>
   );
 }

@@ -3,18 +3,20 @@
 import { useState } from "react";
 import type { Block, CalloutTone, Check } from "@/lib/chapters/types";
 import { Figure } from "./figures";
+import { useText } from "./lang";
 import { Rich } from "./Rich";
 import styles from "./chapter.module.css";
 
-const TONES: Record<CalloutTone, string> = {
-  life: "In real life",
-  why: "Why it works",
-  mistake: "Common mistake",
-  exam: "In the exam",
-  activity: "Try it at home",
+const TONES: Record<CalloutTone, [en: string, hi: string]> = {
+  life: ["In real life", "असल ज़िंदगी में"],
+  why: ["Why it works", "ऐसा क्यों"],
+  mistake: ["Common mistake", "आम गलती"],
+  exam: ["In the exam", "परीक्षा में"],
+  activity: ["Try it at home", "घर पर कीजिए"],
 };
 
 export function BlockView({ block }: { block: Block }) {
+  const t = useText();
   switch (block.type) {
     case "text":
       return block.body.map((line) => <p key={line}><Rich>{line}</Rich></p>);
@@ -35,7 +37,7 @@ export function BlockView({ block }: { block: Block }) {
     case "callout":
       return (
         <aside className={styles.callout} data-tone={block.tone}>
-          <p className={styles.calloutTag}>{TONES[block.tone]}</p>
+          <p className={styles.calloutTag}>{t(...TONES[block.tone])}</p>
           <h3>{block.title}</h3>
           {block.body.map((line) => <p key={line}><Rich>{line}</Rich></p>)}
         </aside>
@@ -83,11 +85,12 @@ export function BlockView({ block }: { block: Block }) {
 }
 
 function Worked({ block }: { block: Extract<Block, { type: "worked" }> }) {
+  const t = useText();
   const [shown, setShown] = useState(0);
   const done = shown >= block.steps.length;
   return (
     <section className={styles.worked}>
-      <p className={styles.calloutTag}>Worked example</p>
+      <p className={styles.calloutTag}>{t("Worked example", "हल किया हुआ उदाहरण")}</p>
       <h3>{block.title}</h3>
       <p><Rich>{block.question}</Rich></p>
       {block.figure && <Figure id={block.figure} />}
@@ -100,14 +103,14 @@ function Worked({ block }: { block: Extract<Block, { type: "worked" }> }) {
         ))}
       </ol>
       {done ? (
-        <p className={styles.answer}><strong>Answer:</strong> <Rich>{block.answer}</Rich></p>
+        <p className={styles.answer}><strong>{t("Answer:", "उत्तर:")}</strong> <Rich>{block.answer}</Rich></p>
       ) : (
         <div className={styles.row}>
           <button type="button" className="btn btn-primary" onClick={() => setShown(shown + 1)}>
-            {shown === 0 ? "Show the first step" : "Show the next step"}
+            {shown === 0 ? t("Show the first step", "पहला चरण दिखाइए") : t("Show the next step", "अगला चरण दिखाइए")}
           </button>
           <button type="button" className="btn btn-outline" onClick={() => setShown(block.steps.length)}>
-            Show all
+            {t("Show all", "सब दिखाइए")}
           </button>
         </div>
       )}
@@ -116,15 +119,17 @@ function Worked({ block }: { block: Extract<Block, { type: "worked" }> }) {
 }
 
 export function QuickCheck({ checks }: { checks: Check[] }) {
+  const t = useText();
   return (
     <section className={styles.checks} aria-labelledby="quick-check">
-      <h3 id="quick-check">Quick check</h3>
+      <h3 id="quick-check">{t("Quick check", "झटपट जाँच")}</h3>
       {checks.map((check, index) => <CheckCard key={check.prompt} check={check} number={index + 1} />)}
     </section>
   );
 }
 
 function CheckCard({ check, number }: { check: Check; number: number }) {
+  const t = useText();
   const [chosen, setChosen] = useState<number | null>(null);
   const right = chosen === check.answerIndex;
   return (
@@ -148,8 +153,8 @@ function CheckCard({ check, number }: { check: Check; number: number }) {
       <div aria-live="polite">
         {chosen !== null && (
           <p className={styles.verdict} data-state={right ? "right" : "wrong"}>
-            <strong>{right ? "Correct. " : "Not yet. "}</strong>
-            <Rich>{right ? check.why : check.traps?.[chosen] ?? "Look at the picture above again, then try another option."}</Rich>
+            <strong>{right ? t("Correct. ", "सही। ") : t("Not yet. ", "अभी नहीं। ")}</strong>
+            <Rich>{right ? check.why : check.traps?.[chosen] ?? t("Look at the picture above again, then try another option.", "ऊपर का चित्र फिर देखिए और दूसरा विकल्प चुनिए।")}</Rich>
           </p>
         )}
       </div>

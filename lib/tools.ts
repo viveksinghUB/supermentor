@@ -93,7 +93,14 @@ export const TOOLS: Tool[] = [
   },
 ];
 
-export const HOME_TOOLS: ToolId[] = ["explainer", "flashcards", "formulas", "quiz", "rapid", "bank", "stats"];
+/** The tools offered under the home chat box. The rest are one tap away in Study Tools. */
+export function homeTools(classLevel: number): Tool[] {
+  const ids: ToolId[] =
+    classLevel === 12
+      ? ["breakdown", "explainer", "flashcards", "quiz"]
+      : ["explainer", "flashcards", "quiz", "formulas"];
+  return ids.map(toolById).filter((tool): tool is Tool => Boolean(tool));
+}
 
 export function toolById(id: ToolId) {
   return TOOLS.find((tool) => tool.id === id);

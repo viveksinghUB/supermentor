@@ -8,8 +8,8 @@ export type Ask = "question" | "explain" | "summarize";
 const MAX_TURNS = 8;
 const MAX_TURN_LENGTH = 1500;
 
-function notes(pack: TopicPack) {
-  const rich = getRichChapter(pack.id);
+function notes(pack: TopicPack, hindi: boolean) {
+  const rich = getRichChapter(pack.id, hindi ? "hi" : "en");
   const parts = [
     ...pack.beats.map((beat, index) => `Step ${index + 1}: ${beat.title}\n${beat.text}`),
     ...pack.followUps.map((item) => item.text),
@@ -54,7 +54,7 @@ Format
 - Write maths with × and ÷, a fraction as [[top|bottom]], a power as x^{2}, a subscript as H_{2}O and a square root as \\r{2}.
 
 Chapter notes
-${notes(pack)}`;
+${notes(pack, hindi)}`;
 }
 
 /** Everything the model sees for one turn. */

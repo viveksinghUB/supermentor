@@ -11,13 +11,21 @@ const WHOLE_ANSWER_MS = 50_000;
 const MAX_TOKENS = 1200;
 
 function settings() {
-  const key = (process.env.AI_API_KEY || process.env.NVIDIA_API_KEY || "").trim();
+  // A key is one word. A label copied along with it, such as "nvidia nvapi-…", is dropped.
+  const key = (process.env.AI_API_KEY || process.env.NVIDIA_API_KEY || "").trim().split(/\s+/).at(-1) ?? "";
   if (!key) return null;
   return {
     key,
     url: `${(process.env.AI_BASE_URL || "https://integrate.api.nvidia.com/v1").trim().replace(/\/+$/, "")}/chat/completions`,
     model: (process.env.AI_MODEL || "nvidia/nemotron-3-ultra-550b-a55b").trim(),
   };
+}
+
+/** The error as text for the server log, with the key taken out. Some errors quote the request headers. */
+export function safeError(error: unknown) {
+  const text = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+  const key = settings()?.key;
+  return (key ? text.replaceAll(key, "[key]") : text).replace(/Bearer\s[^"]*/g, "Bearer [key]");
 }
 
 export function aiReady() {

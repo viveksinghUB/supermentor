@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { allowAi, allowTurn, visitorOf } from "@/lib/ai/limits";
-import { aiReady, startAnswer } from "@/lib/ai/model";
+import { aiReady, safeError, startAnswer } from "@/lib/ai/model";
 import { buildMessages, type Ask, type Turn } from "@/lib/ai/prompt";
 import { getPack } from "@/lib/packs";
 import { applyStudentTurn, choosePath, explainStep, initialState, summarizeTopic } from "@/lib/tutor";
@@ -35,7 +35,7 @@ function stream(reply: TutorReply, words: AsyncGenerator<string>) {
           for await (const text of words) controller.enqueue(line({ text }));
           controller.enqueue(line({ done: true }));
         } catch (error) {
-          console.error("AI answer stopped early:", error);
+          console.error("AI answer stopped early:", safeError(error));
           try {
             controller.enqueue(line({ cut: true }));
           } catch {
@@ -126,7 +126,7 @@ export async function POST(request: Request) {
     });
     return stream(reply, await startAnswer(messages, request.signal));
   } catch (error) {
-    console.error("AI answer failed:", error);
+    console.error("AI answer failed:", safeError(error));
     return fromNotes();
   }
 }

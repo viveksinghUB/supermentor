@@ -25,6 +25,14 @@ The home page is an open chat, `app/api/mentor`. Its rules for off-topic and sen
 
 In the chapters, the AI answers typed doubts, Explain, Summarize and "Why does this happen?". Quiz questions, marks and weak spots come from the written chapters, so they stay checked. If the AI is busy or down, the tutor answers from the chapter notes and says so.
 
+## Courses from a PDF
+
+At `/courses` a student opens their own PDF and picks up to 30 pages. The browser draws those pages as pictures and sends them to `app/api/course`, which has Claude plan the course, write each part in its own words, then check it. Nemotron can't do this, because it reads words only.
+
+The check solves every question again without seeing the answer, and looks at each statement beside the pages. What doesn't match is dropped. Mistakes can remain, so every course says that AI made it.
+
+The server keeps neither the pages nor the course. The course stays in that browser. `COURSES_PER_DAY` sets the daily limit, and `COURSE_MODEL` can name a stronger model.
+
 ## Host it
 
 The app runs on any host for Next.js. On Vercel: import the repository, add `ANTHROPIC_API_KEY` under Environment Variables, and deploy.

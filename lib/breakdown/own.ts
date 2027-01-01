@@ -4,21 +4,21 @@ import type { Line, Part, PracticeProblem, Problem } from "./types";
 const SUBJECTS = ["Mathematics", "Physics", "Chemistry"] as const;
 
 /** Thrown away by `fail` when a problem from the AI or the browser is not the right shape. */
-function fail(what: string): never {
+export function fail(what: string): never {
   throw new Error(`Bad problem: ${what}`);
 }
 
-function text(value: unknown, most: number, what: string) {
+export function text(value: unknown, most: number, what: string) {
   const clean = typeof value === "string" ? tidyAnswer(value).trim() : "";
   return clean && clean.length <= most ? clean : fail(what);
 }
 
-function list<T>(value: unknown, least: number, most: number, what: string, read: (item: unknown) => T): T[] {
+export function list<T>(value: unknown, least: number, most: number, what: string, read: (item: unknown) => T): T[] {
   return Array.isArray(value) && value.length >= least && value.length <= most ? value.map(read) : fail(what);
 }
 
-type Fields = Record<string, unknown>;
-function fields(value: unknown, what: string): Fields {
+export type Fields = Record<string, unknown>;
+export function fields(value: unknown, what: string): Fields {
   return value && typeof value === "object" && !Array.isArray(value) ? (value as Fields) : fail(what);
 }
 

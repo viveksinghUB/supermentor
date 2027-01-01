@@ -10,6 +10,7 @@ export type ToolId =
   | "stats"
   | "marking"
   | "breakdown"
+  | "course"
   | "all";
 
 export type Tool = {
@@ -46,6 +47,14 @@ export const TOOLS: Tool[] = [
     long: "Hard problems cut into small parts, with similar ones to practise. Add your own too.",
     group: "learn",
     page: "/breakdown",
+  },
+  {
+    id: "course",
+    name: "Course from a PDF",
+    short: "Turn your own chapter into a lesson",
+    long: "Open a chapter or paper you have as a PDF and get lessons, quick checks and a test from it.",
+    group: "learn",
+    page: "/courses",
   },
   {
     id: "stats",

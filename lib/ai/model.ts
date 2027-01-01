@@ -13,7 +13,11 @@ export type Prompt = {
   student: string;
   messages: { role: "user" | "assistant"; content: string }[];
   /** Ask for one JSON object of this shape instead of words. */
-  json?: { schema: Record<string, unknown>; effort: "low" | "medium" };
+  json?: { schema: Record<string, unknown>; effort: "low" | "medium"; maxTokens?: number; waitMs?: number };
+  /** Pages of a PDF as JPEG pictures, shown before the last message. Claude only. */
+  pictures?: { label: string; jpeg: string }[];
+  /** Use another Claude model than the chat does. */
+  model?: string;
 };
 
 const FIRST_WORD_MS = 20_000;
@@ -116,7 +120,7 @@ async function* nemotronWords(prompt: Prompt, signal: AbortSignal): AsyncGenerat
 
 /** One whole JSON answer. Its shape is not proven, so check it before use. */
 export async function askJson(prompt: Prompt, signal: AbortSignal): Promise<unknown> {
-  const all = AbortSignal.any([signal, AbortSignal.timeout(WHOLE_JSON_MS)]);
+  const all = AbortSignal.any([signal, AbortSignal.timeout(prompt.json?.waitMs ?? WHOLE_JSON_MS)]);
   let text = "";
   for await (const piece of claudeKey() ? claudeWords(prompt, all) : nemotronWords(prompt, all)) text += piece;
   return JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));

@@ -32,14 +32,18 @@ export function ChapterReader({
   lang,
   onLang,
   aside,
+  own,
 }: {
   chapter: ChapterRef;
   rich: RichChapter;
-  pack: TopicPack;
+  /** The written chapter's tools, tutor and test. A course from a student's PDF has none. */
+  pack?: TopicPack;
   lang: Lang;
-  onLang: (lang: Lang) => void;
+  onLang?: (lang: Lang) => void;
   /** Right-hand column on wide screens, and below the chapter on phones. Made for a tutor panel. */
   aside?: ReactNode;
+  /** Set for a course made from a student's PDF. */
+  own?: { label: string; note: string; testHref: string; questions: number };
 }) {
   const t = useText();
   const name = rich.name ?? chapter.name;
@@ -87,7 +91,7 @@ export function ChapterReader({
       const all = [...done, section.id];
       setDone(all);
       window.localStorage.setItem(key, JSON.stringify(all));
-      if (done.length === 0) {
+      if (done.length === 0 && pack) {
         addSession({
           classLevel: chapter.classLevel,
           subject: chapter.subject,
@@ -110,24 +114,26 @@ export function ChapterReader({
       <header className={styles.head}>
         <Link
           className="round-btn"
-          href={`/chapters?class=${chapter.classLevel}&subject=${encodeURIComponent(chapter.subject)}`}
-          aria-label={t(`Back to Class ${chapter.classLevel} ${subject} chapters`, `कक्षा ${chapter.classLevel} ${subject} के अध्यायों पर वापस`)}
+          href={own ? "/courses" : `/chapters?class=${chapter.classLevel}&subject=${encodeURIComponent(chapter.subject)}`}
+          aria-label={own ? t("Back to My courses", "मेरे कोर्स पर वापस") : t(`Back to Class ${chapter.classLevel} ${subject} chapters`, `कक्षा ${chapter.classLevel} ${subject} के अध्यायों पर वापस`)}
         >
           <LineIcon name="back" />
         </Link>
         <div>
-          <h1>{chapter.number}. {name}</h1>
+          <h1>{own ? name : `${chapter.number}. ${name}`}</h1>
           <p>
-            {t(
+            {own && `${own.label} · `}
+            {own ? t(`${read} of ${rich.sections.length} parts read`, `${rich.sections.length} में से ${read} भाग पढ़े`) : t(
               `Class ${chapter.classLevel} ${subject} · ${read} of ${rich.sections.length} parts read`,
               `कक्षा ${chapter.classLevel} ${subject} · ${rich.sections.length} में से ${read} भाग पढ़े`,
             )}
           </p>
         </div>
-        <LangSwitch lang={lang} onChange={onLang} />
+        {onLang && <LangSwitch lang={lang} onChange={onLang} />}
       </header>
 
-      <ToolPills pack={pack} />
+      {pack && <ToolPills pack={pack} />}
+      {own && <p className={styles.ownNote}>{own.note}</p>}
 
       <nav className={styles.pills} aria-label={t("Parts of this chapter", "इस अध्याय के भाग")}>
         {parts.map((part, partIndex) => (
@@ -166,6 +172,13 @@ export function ChapterReader({
           {section ? (
             <>
               <p className={styles.goal}>{t("By the end you can ", "")}<Rich>{section.goal}</Rich></p>
+              {section.pages && (
+                <p className={styles.fromPages}>
+                  {section.pages[0] === section.pages[1]
+                    ? t(`From page ${section.pages[0]} of your PDF. Keep it open for the pictures.`, `आपकी PDF के पृष्ठ ${section.pages[0]} से। चित्रों के लिए उसे खुला रखिए।`)
+                    : t(`From pages ${section.pages[0]} to ${section.pages[1]} of your PDF. Keep it open for the pictures.`, `आपकी PDF के पृष्ठ ${section.pages[0]} से ${section.pages[1]} तक। चित्रों के लिए उसे खुला रखिए।`)}
+                </p>
+              )}
               {section.blocks.map((block, blockIndex) => <BlockView key={blockIndex} block={block} />)}
             </>
           ) : (
@@ -180,7 +193,13 @@ export function ChapterReader({
             )}
             {next ? (
               <button type="button" className="btn btn-primary" onClick={finish}>{t("Next", "आगे")}: {next.title}</button>
-            ) : (
+            ) : own ? (
+              own.questions > 0 && (
+                <Link className="btn btn-primary" href={own.testHref}>
+                  {t(`Take the ${own.questions}-question test`, `${own.questions} प्रश्नों की परीक्षा दीजिए`)}
+                </Link>
+              )
+            ) : pack && (
               <>
                 <Link className="btn btn-primary" href={`/practise/${base}`}>{t("Take the 10-question test", "10 प्रश्नों की परीक्षा दीजिए")}</Link>
                 <Link className="btn btn-outline" href={`/bank?topic=${pack.id}`}>{t("Question bank", "प्रश्न बैंक (English)")}</Link>
@@ -188,10 +207,12 @@ export function ChapterReader({
               </>
             )}
           </div>
-          <p className={styles.source}>
-            {t("Written and drawn for this app, following the topics of", "यह पाठ और इसके चित्र इसी ऐप के लिए बनाए गए हैं। विषय-क्रम इस पुस्तक के अनुसार है:")}{" "}
-            <a href={rich.book.url} target="_blank" rel="noreferrer">{rich.book.label}</a>{t(".", "")}
-          </p>
+          {rich.book && (
+            <p className={styles.source}>
+              {t("Written and drawn for this app, following the topics of", "यह पाठ और इसके चित्र इसी ऐप के लिए बनाए गए हैं। विषय-क्रम इस पुस्तक के अनुसार है:")}{" "}
+              <a href={rich.book.url} target="_blank" rel="noreferrer">{rich.book.label}</a>{t(".", "")}
+            </p>
+          )}
         </article>
         {aside && <aside className={styles.aside}>{aside}</aside>}
       </div>
@@ -205,32 +226,36 @@ function Revise({ rich }: { rich: RichChapter }) {
   const [peeked, setPeeked] = useState<string[]>([]);
   return (
     <>
-      <div className={styles.reviseHead}>
-        <h3>{t("Formula sheet", "सूत्र सूची")}</h3>
-        <button
-          type="button"
-          className="chip"
-          aria-pressed={hidden}
-          onClick={() => {
-            setHidden(!hidden);
-            setPeeked([]);
-          }}
-        >
-          {hidden ? t("Show all", "सब दिखाइए") : t("Hide and recall", "छिपाकर याद कीजिए")}
-        </button>
-      </div>
-      <ul className={styles.sheet}>
-        {rich.formulas.map((item) => (
-          <li key={item.label}>
-            <span>{item.label}</span>
-            {hidden && !peeked.includes(item.label) ? (
-              <button type="button" className="chip" onClick={() => setPeeked([...peeked, item.label])}>{t("Reveal", "दिखाइए")}</button>
-            ) : (
-              <strong><Rich>{item.formula}</Rich></strong>
-            )}
-          </li>
-        ))}
-      </ul>
+      {rich.formulas.length > 0 && (
+        <>
+          <div className={styles.reviseHead}>
+            <h3>{t("Formula sheet", "सूत्र सूची")}</h3>
+            <button
+              type="button"
+              className="chip"
+              aria-pressed={hidden}
+              onClick={() => {
+                setHidden(!hidden);
+                setPeeked([]);
+              }}
+            >
+              {hidden ? t("Show all", "सब दिखाइए") : t("Hide and recall", "छिपाकर याद कीजिए")}
+            </button>
+          </div>
+          <ul className={styles.sheet}>
+            {rich.formulas.map((item) => (
+              <li key={item.label}>
+                <span>{item.label}</span>
+                {hidden && !peeked.includes(item.label) ? (
+                  <button type="button" className="chip" onClick={() => setPeeked([...peeked, item.label])}>{t("Reveal", "दिखाइए")}</button>
+                ) : (
+                  <strong><Rich>{item.formula}</Rich></strong>
+                )}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       <h3>{t("The chapter in short", "अध्याय संक्षेप में")}</h3>
       <ul className={styles.list}>{rich.recap.map((item) => <li key={item}><Rich>{item}</Rich></li>)}</ul>
       <aside className={styles.callout} data-tone="exam">

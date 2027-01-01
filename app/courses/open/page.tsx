@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense } from "react";
-import { ChapterReader } from "@/components/chapter/ChapterReader";
+import { BookReader } from "@/components/book/BookReader";
 import { LangScope } from "@/components/chapter/LangScope";
 import { NoCourse } from "@/components/courses/NoCourse";
 import type { ChapterRef } from "@/lib/types";
@@ -22,7 +22,7 @@ function OpenCourse() {
   const { id, classLevel, subject, rich, lang, test } = course;
   return (
     <LangScope lang={lang}>
-      <ChapterReader
+      <BookReader
         key={id}
         // With `own` set, the reader takes the class and subject from its label, so a class outside 9 to 12 is fine.
         chapter={{ classLevel: classLevel as ChapterRef["classLevel"], subject, number: 0, name: rich.name ?? "", unit: subject, topicId: id, depth: "full" }}

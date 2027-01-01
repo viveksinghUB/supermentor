@@ -32,5 +32,7 @@ export function saveCourse(course: Course): string | null {
 
 export function removeCourse(id: string) {
   write(readCourses().filter((course) => course.id !== id));
+  // The book reader's own notes on this course: the parts read and the last page open.
   window.localStorage.removeItem(`supermentor.reader.v1:${id}`);
+  window.localStorage.removeItem(`supermentor.book.v1:${id}`);
 }

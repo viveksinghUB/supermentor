@@ -20,6 +20,8 @@ export type TutorOptions = {
   confirm?: boolean;
   /** False when the panel only sits beside a page: opening it is not a study session. */
   record?: boolean;
+  /** What is on the open book pages, and the lesson step closest to it. The tutor then answers about the page. */
+  reading?: { keys: string[]; step: number } | null;
 };
 
 function nid() {
@@ -27,7 +29,7 @@ function nid() {
 }
 
 /** The conversation and lesson position for one topic. Shared by the board and the tutor panel. */
-export function useTutor(topicId: string, { repair, path, step, confirm = false, record = true }: TutorOptions = {}) {
+export function useTutor(topicId: string, { repair, path, step, confirm = false, record = true, reading = null }: TutorOptions = {}) {
   const pack = getPack(topicId);
   const [state, setState] = useState<TutorState>(() => initialState(topicId));
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -130,7 +132,9 @@ export function useTutor(topicId: string, { repair, path, step, confirm = false,
         body: JSON.stringify({
           text,
           topicId: pack.id,
-          state: current,
+          state: reading
+            ? { ...current, reading: reading.keys, lessonStep: current.phase === "explaining" ? reading.step : current.lessonStep }
+            : { ...current, reading: undefined },
           earlierSession: hasTopicSession(pack.id),
           override: override ?? null,
           repair: repairConcept ?? null,
@@ -224,10 +228,15 @@ export function useTutor(topicId: string, { repair, path, step, confirm = false,
     busy,
     currentMcq,
     goToStep,
+    /** True when the tutor can see which book pages are open. */
+    onPage: Boolean(reading),
     send: (text: string) => void sendWith(state, text),
+    /** A question from the page itself. It is never taken as an answer to the tutor's own quiz. */
+    ask: (text: string) => void sendWith({ ...state, phase: "explaining" }, text),
     /** Explain the step that is on the board, in full. */
     explain: () => {
-      if (beat) void sendWith(state, `Explain: ${beat.title}`, undefined, null, "explain");
+      if (reading) void sendWith(state, "Explain this page", undefined, null, "explain");
+      else if (beat) void sendWith(state, `Explain: ${beat.title}`, undefined, null, "explain");
     },
     /** The main points of the chapter, then the exam tip. */
     summarize: () => void sendWith(state, "Summarize this chapter", undefined, null, "summarize"),

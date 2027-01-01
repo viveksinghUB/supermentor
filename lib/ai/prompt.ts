@@ -1,4 +1,5 @@
 import { getRichChapter } from "@/lib/chapters";
+import { pageText } from "@/lib/chapters/text";
 import type { TopicPack, TutorState } from "@/lib/types";
 import type { Prompt } from "./model";
 
@@ -50,6 +51,14 @@ function notes(pack: TopicPack, hindi: boolean) {
 function position(pack: TopicPack, state: TutorState) {
   const step = pack.beats[Math.min(Math.max(Math.trunc(state.lessonStep) || 0, 0), pack.beats.length - 1)];
   const repair = pack.repairs.find((item) => item.concept === state.repairConcept);
+  const page = pageText(pack.id, state.reading);
+  if (page) {
+    return `The student is reading the chapter as a book. "This page" means the text below, which is on the pages they have open.
+If they ask about a quick check question on it, help them think and give a hint first. Give the answer only if they ask for it or have already tried.
+
+Open pages
+${page}`;
+  }
   return `The student is looking at the step "${step.title}".${repair ? ` They are repairing a weak idea: ${repair.title}.` : ""}`;
 }
 
@@ -93,7 +102,9 @@ export function buildMessages(options: {
   const step = pack.beats[Math.min(Math.max(Math.trunc(state.lessonStep) || 0, 0), pack.beats.length - 1)];
   const asked =
     ask === "explain"
-      ? `Explain the step "${step.title}" in full, in a fresh way, with one everyday example.`
+      ? state.reading?.length
+        ? "Explain the pages I have open, in a fresh way, with one everyday example."
+        : `Explain the step "${step.title}" in full, in a fresh way, with one everyday example.`
       : ask === "summarize"
         ? "Summarize this chapter as 5 to 7 short points I can revise from, then give one exam tip."
         : options.text;

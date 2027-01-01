@@ -2,6 +2,7 @@ import { json, readHistory, streamAnswer } from "@/lib/ai/http";
 import { allowAi, allowTurn, visitorOf } from "@/lib/ai/limits";
 import { aiReady, safeError, startAnswer } from "@/lib/ai/model";
 import { getProblem } from "@/lib/breakdown";
+import { readOwnProblem } from "@/lib/breakdown/own";
 import { BREAKDOWN_ASKS, breakdownPrompt, preparedAnswer, type BreakdownAsk, type Place } from "@/lib/breakdown/ask";
 
 export const maxDuration = 60;
@@ -20,6 +21,8 @@ export async function POST(request: Request) {
 
   let body: {
     problemId?: unknown;
+    /** A problem the student added. It lives in their browser, so the browser sends it. */
+    own?: unknown;
     ask?: unknown;
     part?: unknown;
     practice?: unknown;
@@ -35,7 +38,11 @@ export async function POST(request: Request) {
     return json({ error: "Send a JSON body." }, 400);
   }
 
-  const problem = typeof body?.problemId === "string" ? getProblem(body.problemId) : undefined;
+  const problem = body?.own
+    ? readOwnProblem(body.own)
+    : typeof body?.problemId === "string"
+      ? getProblem(body.problemId)
+      : undefined;
   if (!body || !problem) return json({ error: "Unknown problem." }, 400);
 
   const ask: BreakdownAsk = BREAKDOWN_ASKS.find((name) => name === body.ask) ?? "question";
@@ -49,10 +56,10 @@ export async function POST(request: Request) {
   const prepared = (note?: string) => json({ note, text: preparedAnswer(problem, ask, place) });
   if (!aiReady()) {
     return prepared(
-      ask === "question" ? "The AI tutor is off, so it can't answer typed questions. This is the checked explanation." : undefined,
+      ask === "question" ? "The AI tutor is off, so it can't answer typed questions. This is the explanation from the solution." : undefined,
     );
   }
-  const busy = "The AI tutor is busy just now. This is the checked explanation.";
+  const busy = "The AI tutor is busy just now. This is the explanation from the solution.";
   if (!allowAi(visitor)) return prepared(busy);
   try {
     const prompt = breakdownPrompt({

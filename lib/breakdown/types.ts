@@ -20,8 +20,11 @@ export type PracticeProblem = {
 
 export type Problem = {
   id: string;
-  subject: "Mathematics" | "Physics";
-  chapter: number;
+  subject: "Mathematics" | "Physics" | "Chemistry";
+  /** Ready-made problems are for Class 12. */
+  classLevel?: number;
+  /** Chapter in the NCERT book. A student's own problem has only a topic name. */
+  chapter?: number;
   chapterName: string;
   title: string;
   question: string;
@@ -30,4 +33,6 @@ export type Problem = {
   parts: Part[];
   answer: string;
   practice: PracticeProblem[];
+  /** Added by the student and worked out by the AI, so nobody has checked it. */
+  own?: boolean;
 };

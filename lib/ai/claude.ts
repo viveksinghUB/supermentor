@@ -4,6 +4,8 @@ import type { Prompt } from "./model";
 const MODEL = "claude-haiku-5-5";
 /** Room for hidden thinking and a short answer. It also caps what one answer can cost. */
 const MAX_TOKENS = 4000;
+/** A whole worked problem is longer than a chat answer. */
+const MAX_JSON_TOKENS = 12000;
 
 export function claudeKey() {
   return (process.env.ANTHROPIC_API_KEY ?? "").trim().split(/\s+/).at(-1) ?? "";
@@ -16,9 +18,12 @@ export async function* claudeWords(prompt: Prompt, signal: AbortSignal): AsyncGe
   const stream = client.beta.messages.stream(
     {
       model,
-      max_tokens: MAX_TOKENS,
+      max_tokens: prompt.json ? MAX_JSON_TOKENS : MAX_TOKENS,
       // The notes are in the prompt and a student is waiting, so think briefly.
-      output_config: { effort: "low" },
+      output_config: {
+        effort: prompt.json?.effort ?? "low",
+        ...(prompt.json ? { format: { type: "json_schema" as const, schema: prompt.json.schema } } : {}),
+      },
       system: [
         // The same for everyone on this chapter, so repeat questions reuse it at a lower price.
         { type: "text", text: prompt.stable, cache_control: { type: "ephemeral" } },

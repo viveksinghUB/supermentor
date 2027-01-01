@@ -15,7 +15,7 @@ import { useProblemTutor } from "./useProblemTutor";
 import { WorkLines } from "./WorkLines";
 
 export function ProblemView({ problem }: { problem: Problem }) {
-  const tutor = useProblemTutor(problem.id);
+  const tutor = useProblemTutor(problem);
   const [shown, setShown] = useState(0);
   const [finer, setFiner] = useState<number[]>([]);
   const [place, setPlace] = useState<Place>({ part: 0, practice: null });
@@ -25,7 +25,8 @@ export function ProblemView({ problem }: { problem: Problem }) {
   const total = problem.parts.length;
   const done = shown === total;
   const list = problemsFor(problem.subject);
-  const next = list[list.findIndex((item) => item.id === problem.id) + 1];
+  const next = problem.own ? undefined : list[list.findIndex((item) => item.id === problem.id) + 1];
+  const back = `/breakdown?subject=${problem.own ? "mine" : problem.subject}`;
 
   // Bring a part into view when the student opens it, and move the keyboard focus there.
   useEffect(() => {
@@ -45,14 +46,24 @@ export function ProblemView({ problem }: { problem: Problem }) {
     <div className={styles.layout}>
       <main className={`page page-enter ${styles.main}`}>
         <header className="page-bar">
-          <Link className="round-btn" href={`/breakdown?subject=${problem.subject}`} aria-label="Back to all problems">
+          <Link className="round-btn" href={back} aria-label="Back to all problems">
             <LineIcon name="back" />
           </Link>
           <div>
             <h1>{problem.title}</h1>
-            <p>Class 12 {problem.subject} · Chapter {problem.chapter}, {problem.chapterName}</p>
+            <p>
+              Class {problem.classLevel ?? 12} {problem.subject} · {problem.chapter && `Chapter ${problem.chapter}, `}
+              {problem.chapterName}
+            </p>
           </div>
         </header>
+
+        {problem.own && (
+          <p className={`tip ${styles.aiNote}`}>
+            <strong>Made by AI.</strong> The AI solved this twice and both answers matched, but it can still be wrong.
+            Check it with your textbook or teacher.
+          </p>
+        )}
 
         <section className={`card ${styles.problem}`} aria-label="The problem">
           <p className={styles.question}><Rich>{problem.question}</Rich></p>
@@ -134,7 +145,7 @@ export function ProblemView({ problem }: { problem: Problem }) {
           )}
         </section>
 
-        <section aria-labelledby="practice-title">
+        {problem.practice.length > 0 && <section aria-labelledby="practice-title">
           <h2 id="practice-title" className="section-title">Practise similar problems</h2>
           <p className="lead">Solve each one on paper first, then pick your answer.</p>
           <div className={styles.parts}>
@@ -148,9 +159,9 @@ export function ProblemView({ problem }: { problem: Problem }) {
               />
             ))}
           </div>
-        </section>
+        </section>}
 
-        <Link className="btn btn-outline" href={next ? `/breakdown/${next.id}` : `/breakdown?subject=${problem.subject}`}>
+        <Link className="btn btn-outline" href={next ? `/breakdown/${next.id}` : back}>
           {next ? `Next problem: ${next.title}` : "Back to all problems"}
         </Link>
       </main>

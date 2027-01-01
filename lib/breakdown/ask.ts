@@ -93,12 +93,16 @@ export function breakdownPrompt(options: {
   place: Place;
   text: string;
   history: Turn[];
+  /** The student reads chapters in Hindi. */
+  hindi: boolean;
 }): Prompt {
-  const { problem, ask, place, text, history } = options;
+  const { problem, ask, place, text, history, hindi } = options;
+  // The buttons send English questions, which would otherwise pull the answer into English.
+  const language = ask === "question" ? "" : ` Answer in ${hindi ? "Hindi (Devanagari)" : "English"}.`;
   return {
     stable: instructions(problem),
     student: placeText(problem, place),
-    messages: toMessages(history, request(problem, ask, place, text)),
+    messages: toMessages(history, request(problem, ask, place, text) + language),
   };
 }
 

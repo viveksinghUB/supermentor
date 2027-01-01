@@ -30,7 +30,15 @@ export function useProblemTutor(problemId: string) {
       const response = await fetch("/api/breakdown", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ problemId, ask, ...place, text: ask === "question" ? label : "", history }),
+        body: JSON.stringify({
+          problemId,
+          ask,
+          ...place,
+          text: ask === "question" ? label : "",
+          history,
+          // The reading language chosen in the chapter reader.
+          lang: window.localStorage.getItem("supermentor.lang") === "hi" ? "hi" : "en",
+        }),
       });
       if (response.ok && response.body && response.headers.get("content-type")?.includes("ndjson")) {
         await readAnswer(response.body);

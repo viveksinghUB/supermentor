@@ -25,6 +25,7 @@ export async function POST(request: Request) {
     practice?: unknown;
     text?: unknown;
     history?: unknown;
+    lang?: unknown;
   } | null;
   try {
     const raw = await request.text();
@@ -54,7 +55,14 @@ export async function POST(request: Request) {
   const busy = "The AI tutor is busy just now. This is the checked explanation.";
   if (!allowAi(visitor)) return prepared(busy);
   try {
-    const prompt = breakdownPrompt({ problem, ask, place, text, history: readHistory(body.history) });
+    const prompt = breakdownPrompt({
+      problem,
+      ask,
+      place,
+      text,
+      history: readHistory(body.history),
+      hindi: body.lang === "hi",
+    });
     return streamAnswer(await startAnswer(prompt, request.signal));
   } catch (error) {
     console.error("AI breakdown failed:", safeError(error));

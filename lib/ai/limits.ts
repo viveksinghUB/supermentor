@@ -51,3 +51,13 @@ export function allowAi(visitor: string) {
   const whole = Number(process.env.AI_REQUESTS_PER_MINUTE) || 36;
   return take(`ai:${visitor}`, Math.max(1, Math.ceil(whole * 0.6))) && take("ai", whole) && takeToday();
 }
+
+/** One browser can post 10 times in 10 minutes. A school behind one address gets room for a class. */
+export function allowPost(person: string, visitor: string) {
+  return take(`post:${person}`, 10, GUESS_MS) && take(`posts:${visitor}`, 120, GUESS_MS);
+}
+
+/** Likes, dislikes and reports. */
+export function allowTap(visitor: string) {
+  return take(`tap:${visitor}`, 300);
+}

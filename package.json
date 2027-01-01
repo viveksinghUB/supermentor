@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/copy-pdf-files.mjs",
     "dev": "next dev --turbopack",
+    "prebuild": "node scripts/copy-pdf-files.mjs",
     "build": "next build --turbopack",
     "start": "next start",
     "lint": "eslint"
@@ -11,6 +13,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
     "next": "15.5.9",
+    "pdfjs-dist": "^5.7.284",
     "react": "19.1.0",
     "react-dom": "19.1.0"
   },

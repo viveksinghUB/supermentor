@@ -10,6 +10,7 @@ const TONES: Record<ToolId, [string, string]> = {
   bank: ["#f3b04a", "#ea7b3c"],
   stats: ["#3fb6c4", "#2c7fb8"],
   marking: ["#63bf6b", "#2c8f6a"],
+  breakdown: ["#4f9ef0", "#6a4fd0"],
   all: ["#1d2b2b", "#1d2b2b"],
 };
 
@@ -76,6 +77,14 @@ export function ToolIcon({ id, size = 40 }: { id: ToolId; size?: number }) {
         <path d="M12 28l-2 10 9-4 9 4-2-10z" fill="#f2b84b" />
         <circle cx="19" cy="17" r="14" fill={fill} />
         <path d="M13 17l4 4 8-8" {...white} strokeWidth="3" />
+      </>
+    ),
+    breakdown: (
+      <>
+        <rect x="4" y="5" width="32" height="8" rx="3" fill={fill} />
+        <rect x="10" y="16" width="26" height="8" rx="3" fill={fill} opacity="0.8" />
+        <rect x="16" y="27" width="20" height="8" rx="3" fill="#f2b84b" />
+        <path d="M7 17v14h5" stroke={to} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" fill="none" />
       </>
     ),
     all: (

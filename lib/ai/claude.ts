@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { Prompt } from "./model";
 
-const MODEL = "claude-opus-5-6";
+const MODEL = "claude-haiku-5-5";
 /** Room for hidden thinking and a short answer. It also caps what one answer can cost. */
 const MAX_TOKENS = 4000;
 

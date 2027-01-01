@@ -34,6 +34,7 @@ function ShelfInner() {
           <p className="eyebrow">Class {classLevel}</p>
           <h1>Books for this class</h1>
           <p>Open a book, then choose a chapter.</p>
+          {classLevel === 10 && <Link className="btn btn-outline mt-3" href="/read">Read a chapter as a book</Link>}
         </div>
         <div className="shelf-classes">
           {[9, 10, 11, 12].map((level) => (
@@ -63,6 +64,9 @@ function ShelfInner() {
           </Link>
         ))}
       </div>
+      <p className="mt-6">
+        Have a chapter of your own as a PDF? <Link className="view-all" href="/courses">Make a course from it</Link>
+      </p>
     </main>
   );
 }

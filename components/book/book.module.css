@@ -1,0 +1,164 @@
+/* The reader fills the window, like a book on a desk. The back button leads out to the rest of the app. */
+.reader { position: fixed; inset: 0; z-index: 35; display: flex; gap: 1rem; padding: 0.8rem 1rem; background: var(--surface); }
+.main { flex: 1; display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; overflow-y: auto; }
+.head { flex: none; display: flex; align-items: center; gap: 0.9rem; }
+.head h1 { margin: 0; overflow: hidden; font-size: 1.3rem; text-overflow: ellipsis; white-space: nowrap; }
+.head > div:first-of-type { flex: 1 1 0; min-width: 0; }
+.head p { margin: 0; color: var(--ink-soft); font-size: 0.9rem; }
+.tools { flex: none; display: flex; align-items: center; gap: 0.6rem; overflow-x: auto; scrollbar-width: none; }
+.tools :global(.tool-pills) { flex: none; margin: 0; padding: 0; overflow: visible; }
+.tools :global(.tool-pills) a { gap: 0.4rem; min-height: 2.5rem; padding: 0.25rem 0.75rem; font-size: 0.86rem; }
+.ownNote { flex: none; margin: 0; padding: 0.45rem 0.9rem; border-radius: 12px; background: var(--note); font-size: 0.88rem; }
+
+/* The tutor: a column beside the book, or a sheet over its lower part on smaller screens. */
+.chat { flex: none; display: none; width: 352px; }
+.chat[data-open] { display: block; }
+.chat :global(.tutor-panel) { min-height: 0; border: 1px solid var(--line); box-shadow: none; }
+.contentsChip { display: inline-flex; align-items: center; gap: 0.4rem; }
+.askChip { display: inline-flex; align-items: center; gap: 0.4rem; padding-left: 0.3rem; font-weight: 600; }
+.askChip span { display: block; width: 1.8rem; height: 1.8rem; overflow: hidden; border-radius: 50%; }
+.askChip svg { display: block; width: 100%; height: 100%; }
+
+.stage { position: relative; display: flex; flex-direction: column; align-items: center; flex: 1 0 24rem; }
+.desk { flex: 1; width: 100%; min-height: 0; }
+.book { position: absolute; top: 0; perspective: 2400px; }
+.book:not([data-spread]) { overflow: hidden; border-radius: 10px; }
+/* Set on everything inside too, because a part that scrolls does not take it from the book. Wide tables still slide sideways. */
+.book[data-swipe], .book[data-swipe] * { touch-action: pan-y pinch-zoom; }
+.book[data-swipe] [role="region"], .book[data-swipe] [role="region"] * { touch-action: auto; }
+
+.leaf { position: absolute; top: 0; left: 0; overflow: hidden; background: #fffdf8; backface-visibility: hidden; -webkit-backface-visibility: hidden; transform-origin: left center; }
+.leaf[data-role="waiting"] { visibility: hidden; }
+.leaf[data-role^="leaf"] { z-index: 3; }
+.book[data-spread] .leaf { left: 50%; border-radius: 0 10px 10px 0; box-shadow: 0 8px 24px rgba(20, 50, 60, 0.16); }
+.book[data-spread] .leaf[data-side="left"] { left: 0; transform-origin: right center; border-radius: 10px 0 0 10px; }
+.book:not([data-spread]) .leaf { border: 1px solid var(--line); border-radius: 10px; }
+/* The soft fold next to the spine. */
+.leaf::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 2rem; pointer-events: none; background: linear-gradient(90deg, rgba(40, 30, 10, 0.13), transparent); }
+.leaf[data-side="left"]::after { inset: 0 0 0 auto; transform: scaleX(-1); }
+.shade { position: absolute; inset: 0; opacity: 0; pointer-events: none; background: linear-gradient(90deg, rgba(20, 25, 25, 0.75), rgba(20, 25, 25, 0.15)); }
+.leaf[data-side="left"] .shade { transform: scaleX(-1); }
+
+.bar { display: flex; align-items: center; gap: 0.75rem; width: 100%; max-width: 62rem; padding-top: 0.6rem; }
+.bar input { flex: 1 1 6rem; min-width: 4rem; height: 32px; margin: 0; }
+.bar > span { color: var(--ink-soft); font-size: 0.92rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.barTools { display: flex; align-items: center; gap: 0.45rem; }
+
+/* Printed pages */
+.measure { position: absolute; top: 0; left: -9999px; visibility: hidden; display: flex; flex-direction: column; }
+.paper { display: flex; flex-direction: column; height: 100%; }
+.measure::after { content: ""; flex: none; height: 2rem; }
+.paperBody { flex: 1; min-height: 0; margin: 1.4rem 1.7rem 0.3rem; overflow-x: hidden; overflow-y: auto; font-size: 1rem; line-height: 1.58; --fig-text: 1.2; }
+.folio { flex: none; height: 2rem; margin: 0; color: var(--ink-soft); font-size: 0.85rem; text-align: center; }
+.atom { display: flow-root; }
+.paperBody .atom > * { margin-block: 0.5rem; }
+.paperBody em { padding-right: 0.08em; }
+.paperBody h3 { margin: 0; font-size: 1.08rem; }
+.opener h2, .contents h2 { margin: 0.15rem 0 0; font-size: 1.6rem; }
+.opener p { margin: 0.35rem 0 0; color: var(--ink-soft); }
+.opener .fromPages { font-size: 0.9rem; }
+.paperBody .tag { margin: 0; color: var(--ink-soft); font-size: 0.85rem; font-weight: 700; }
+.paperBody .atom > .worked { margin-block: 0; padding: 0.3rem 1rem; background: var(--board); }
+.paperBody .atom > .worked[data-part="top"] { margin-top: 0.6rem; padding-top: 0.8rem; border-radius: 14px 14px 0 0; }
+.paperBody .atom > .worked[data-part="end"] { margin-bottom: 0.6rem; padding-bottom: 0.8rem; border-radius: 0 0 14px 14px; }
+.worked p { margin: 0.25rem 0; }
+.worked .work { padding-left: 1.3rem; font-weight: 600; line-height: 1.9; }
+.source a { color: var(--primary); font-weight: 600; text-decoration: underline; }
+.tagRow { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.small { min-height: 2.2rem; padding: 0.2rem 0.6rem; border: 0; background: none; color: var(--primary); font-size: 0.9rem; font-weight: 600; text-decoration: underline; }
+.unseen { visibility: hidden; }
+
+/* A step that waits. Its words already hold their place, so the page never moves. */
+.step { position: relative; display: block; }
+.step > button, .step > span[aria-hidden] { position: absolute; inset: 0; width: 100%; border: 1.5px dashed #a9c9c7; border-radius: 9px; background: none; }
+.step > button { color: var(--primary); font-size: 0.92rem; font-weight: 600; }
+.step > button:hover { background: var(--cyan-wash); }
+.step > span[aria-hidden] { border-color: var(--line); }
+
+.paperBody .atom > .check { padding: 0.9rem 1rem; border: 1px solid #ecdcae; border-radius: 14px; background: var(--note); }
+.check > p { margin: 0.2rem 0 0; font-weight: 600; }
+.check .tag { color: #8a5d0c; }
+.options { display: grid; gap: 0.4rem; margin-top: 0.7rem; }
+.options button { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; padding: 0.3rem 0.7rem; border: 1px solid var(--line); border-radius: 10px; background: #fff; text-align: left; }
+.options button > span:first-child { color: var(--ink-soft); font-weight: 700; }
+.options button:hover:enabled { border-color: var(--primary); }
+.options button:disabled { cursor: default; }
+.options button[data-state="right"] { border-color: var(--steady); background: color-mix(in srgb, var(--steady) 12%, #fff); }
+.options button[data-state="wrong"] { border-color: var(--repair); background: color-mix(in srgb, var(--repair) 8%, #fff); }
+.verdicts { display: grid; margin-top: 0.6rem; font-size: 0.95rem; }
+.verdicts > * { grid-area: 1 / 1; }
+.verdict p, .hint { margin: 0; }
+.hint { color: var(--ink-soft); }
+.verdict[data-state="right"] strong { color: var(--steady); }
+.verdict[data-state="wrong"] strong { color: var(--repair); }
+.verdict > button, .verdict > span { display: inline-block; min-height: 2.2rem; padding: 0.3rem 0; border: 0; background: none; color: var(--primary); font-weight: 600; text-decoration: underline; }
+
+.read { color: var(--steady); font-weight: 700; }
+.next h3 { margin: 0.8rem 0 0.6rem; }
+.next > div { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.paperBody .formulaRow { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 1rem; align-items: center; margin-block: 0; padding: 0.5rem 0; border-top: 1px solid var(--line); }
+.formulaRow > span:first-child { color: var(--ink-soft); }
+.paperBody .subhead { margin: 1.1rem 0 0.2rem; }
+.paperBody .point { position: relative; margin-block: 0.35rem; padding-left: 1.1rem; }
+.point::before { content: "•"; position: absolute; left: 0.2rem; }
+
+.contents ol { margin: 1rem 0; padding: 0; list-style: none; }
+.contents button { display: flex; justify-content: space-between; gap: 1rem; width: 100%; min-height: 48px; padding: 0.5rem 0; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; }
+.contents button:hover { color: var(--primary); }
+.contents .source { color: var(--ink-soft); font-size: 0.9rem; }
+
+.cover { display: flex; flex-direction: column; gap: 1rem; height: 100%; padding: 2rem 1.9rem 1.5rem; overflow: auto; background: #245a5b; color: #fff; }
+.cover p { margin: 0; font-size: 1.05rem; line-height: 1.5; }
+.cover h2 { margin: 0; font-size: clamp(1.8rem, 3.4vw, 2.5rem); }
+.cover small { margin-top: auto; }
+.coverArt { flex: none; overflow: hidden; border-radius: 12px; background: #fff; color: var(--ink); }
+
+/* PDF pages */
+.pdfPage { display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; background: #fff; }
+.pdfPage[data-zoomed] { place-items: start; overflow: auto; }
+.pdfPage canvas { display: block; }
+
+.start { max-width: 40rem; margin: 2rem auto; }
+.start h2 { margin: 0; font-size: 1.5rem; }
+.start h3 { margin: 2rem 0 0; font-size: 1.1rem; }
+.start > p { margin: 0.6rem 0; }
+.start > p:empty { margin: 0.4rem 0; }
+.start ol { display: grid; gap: 1.5rem; margin: 1.25rem 0 0; padding-left: 1.4rem; list-style: decimal; }
+.start p { margin: 0 0 0.7rem; }
+.picker { padding: 1.25rem; border: 2px dashed var(--line); border-radius: 18px; text-align: center; }
+.picker[data-over] { border-color: var(--primary); background: var(--board); }
+.picker label:focus-within { outline: 3px solid #7cc5c3; outline-offset: 2px; }
+.picker p { margin: 0.7rem 0 0; color: var(--ink-soft); font-size: 0.95rem; }
+.picker .problem, .problem { color: var(--repair); }
+.problem:empty { display: none; }
+.note { flex: none; margin: 0; color: var(--ink-soft); font-size: 0.9rem; text-align: center; }
+.note a { color: var(--primary); text-decoration: underline; }
+.note button { padding: 0.3rem; border: 0; background: none; color: var(--primary); text-decoration: underline; }
+.wait { margin: 3rem 0; text-align: center; color: var(--ink-soft); }
+
+.choice { flex: none; display: flex; gap: 0.25rem; padding: 0.25rem; border-radius: 12px; background: var(--board); }
+.choice button { min-height: 36px; padding: 0.25rem 0.8rem; border: 0; border-radius: 9px; background: none; color: var(--ink-soft); font-size: 0.9rem; }
+.choice button[aria-pressed="true"] { background: var(--primary); color: var(--primary-ink); font-weight: 600; }
+
+@media (max-width: 1179px) {
+  .chat { position: fixed; right: 0; bottom: 0; z-index: 4; width: min(26rem, 100%); height: min(40rem, 66dvh); }
+  .chat :global(.tutor-panel) { border-radius: 22px 22px 0 0; box-shadow: 0 -6px 34px rgba(15, 45, 45, 0.28); }
+}
+@media (max-width: 860px) {
+  .reader { padding: 0.5rem 0.5rem calc(0.5rem + env(safe-area-inset-bottom)); }
+  .main { gap: 0.45rem; }
+  .head { gap: 0.6rem; }
+  .head h1 { font-size: 1.05rem; }
+  .head p { overflow: hidden; font-size: 0.8rem; text-overflow: ellipsis; white-space: nowrap; }
+  .bar { justify-content: space-between; gap: 0.5rem; padding-top: 0.5rem; }
+  .bar input, .fullButton { display: none; }
+  .bar > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  /* The word stays for screen readers. */
+  .contentsChip span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .paperBody { margin: 0.9rem 0.9rem 0.1rem; }
+  .paperBody .atom > figure { margin-inline: 0; }
+  .folio, .measure::after { height: 1.5rem; font-size: 0.8rem; }
+  .cover { gap: 0.8rem; padding: 1.4rem 1.3rem 1rem; }
+  .start { margin: 1.25rem 0.5rem; }
+  .chat :global(.tutor-welcome) { margin-bottom: 0; }
+}

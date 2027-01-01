@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { FormEvent, useEffect, useRef, useState } from "react";
+import { Rich } from "@/components/chapter/Rich";
 import { LineIcon } from "@/components/LineIcon";
+import { tidyAnswer } from "@/lib/ai/tidy";
 import { TutorAvatar } from "./TutorAvatar";
 import { useTutor, type Tutor } from "./useTutor";
 
@@ -32,7 +34,7 @@ export function TutorPanel({ tutor, onClose }: { tutor: Tutor; onClose?: () => v
   }
 
   const actions = [
-    { name: "Explain", note: "This step in full", icon: "bulb", tone: "amber", run: tutor.explain },
+    { name: "Explain", note: tutor.onPage ? "The open page" : "This step in full", icon: "bulb", tone: "amber", run: tutor.explain },
     { name: "Ask Doubt", note: "In your own words", icon: "doubt", tone: "blue", run: () => inputRef.current?.focus() },
     { name: "Summarize", note: "The key ideas", icon: "lines", tone: "violet", run: tutor.summarize },
     { name: "Quiz me", note: "Test what you know", icon: "check", tone: "green", run: tutor.quiz },
@@ -61,10 +63,10 @@ export function TutorPanel({ tutor, onClose }: { tutor: Tutor; onClose?: () => v
         )}
       </header>
 
-      <div className="tutor-body" ref={scroller} aria-live="polite">
+      <div className="tutor-body" ref={scroller} aria-live="polite" aria-busy={busy}>
         {empty ? (
           <div className="tutor-welcome">
-            <h2>How can I help with this chapter?</h2>
+            <h2>{tutor.onPage ? "How can I help with this page?" : "How can I help with this chapter?"}</h2>
             <p>Pick one, or ask your own question below.</p>
           </div>
         ) : (
@@ -73,7 +75,7 @@ export function TutorPanel({ tutor, onClose }: { tutor: Tutor; onClose?: () => v
             const text = live ? message.text.replace(/\n\nA\. [\s\S]*$/, "") : message.text;
             return (
               <p key={message.id} className={`bubble is-${message.role}`}>
-                {text}
+                {message.ai ? <Rich>{tidyAnswer(text)}</Rich> : text}
               </p>
             );
           })
@@ -91,7 +93,7 @@ export function TutorPanel({ tutor, onClose }: { tutor: Tutor; onClose?: () => v
             })}
           </div>
         )}
-        {busy && <p className="bubble is-mentor is-typing" aria-label="Your tutor is answering"><i /><i /><i /></p>}
+        {busy && !messages.at(-1)?.ai && <p className="bubble is-mentor is-typing" aria-label="Your tutor is answering"><i /><i /><i /></p>}
         {!empty && !currentMcq && !busy && (
           <div className="tutor-chips">
             {suggestions
@@ -145,6 +147,7 @@ export function TutorPanel({ tutor, onClose }: { tutor: Tutor; onClose?: () => v
           <LineIcon name="up" />
         </button>
       </form>
+      <p className="tutor-note">Your tutor is an AI and can make mistakes. Leave out names and phone numbers.</p>
     </section>
   );
 }

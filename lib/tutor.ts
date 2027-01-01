@@ -1,6 +1,7 @@
 import { getPack } from "./packs";
 import { decideFamiliarity, detectStatedFamiliarity } from "./decision";
 import { answerQuestion, unmatchedReply } from "./followup";
+import { notesForBeat } from "./notes";
 import type { Familiarity, TopicPack, TutorReply, TutorState } from "./types";
 
 export function initialState(topicId: string): TutorState {
@@ -164,6 +165,7 @@ function explainWhy(state: TutorState): TutorReply {
   const reason = parts.find((part) => /^why\b/i.test(part.trim())) ?? parts[Math.min(1, parts.length - 1)];
   const canContinue = next.phase === "explaining" && next.lessonStep + 1 < pack.beats.length;
   return {
+    open: true,
     state: next,
     suggestions: canContinue ? ["Next", "Why does this happen?"] : ["Why does this happen?"],
     messages: [
@@ -172,6 +174,29 @@ function explainWhy(state: TutorState): TutorReply {
         text: `Why this step matters: ${reason}\n\nAsk about a term in ${beat.title.toLowerCase()}, or say Next to continue.`,
       },
     ],
+  };
+}
+
+/** The step that is on the board, in full. */
+export function explainStep(state: TutorState): TutorReply {
+  const beat = currentBeat(packOf(state), state);
+  return {
+    open: true,
+    state,
+    suggestions: ["Why does this happen?"],
+    messages: [{ role: "mentor", text: beat.text }],
+  };
+}
+
+/** The main point of every step, then the exam tip. */
+export function summarizeTopic(state: TutorState): TutorReply {
+  const pack = packOf(state);
+  const points = pack.beats.map((beat) => `• ${beat.title}: ${notesForBeat(beat, pack.topic).bullets[0]}`);
+  return {
+    open: true,
+    state,
+    suggestions: ["Why does this happen?"],
+    messages: [{ role: "mentor", text: `${points.join("\n\n")}\n\nExam tip: ${pack.examTip}` }],
   };
 }
 
@@ -230,6 +255,7 @@ function answerFollowUp(state: TutorState, text: string): TutorReply {
   if (hit) {
     next.viz = hit.viz;
     return {
+      open: true,
       state: next,
       suggestions: next.phase === "explaining" ? ["Next", "Why does this happen?"] : ["Why does this happen?"],
       messages: [{ role: "mentor", text: hit.text }],
@@ -239,6 +265,7 @@ function answerFollowUp(state: TutorState, text: string): TutorReply {
   const step = currentBeat(pack, next);
   next.viz = step.viz;
   return {
+    open: true,
     state: next,
     suggestions: next.phase === "explaining" ? ["Why does this happen?", "Next"] : ["Why does this happen?"],
     messages: [{ role: "mentor", text: unmatchedReply(pack, text) }],
@@ -310,7 +337,7 @@ export function applyStudentTurn(
         ...(correct ? {} : {}),
       };
     }
-    return startRepair(next, next.repairConcept ?? item.concept);
+    return { ...startRepair(next, next.repairConcept ?? item.concept), open: true };
   }
 
   if (next.phase === "mcq") {

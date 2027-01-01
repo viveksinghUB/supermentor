@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Block, CalloutTone, Check } from "@/lib/chapters/types";
+import { Diagram } from "./Diagram";
 import { Figure } from "./figures";
 import { useText } from "./lang";
 import { Rich } from "./Rich";
@@ -56,6 +57,13 @@ export function BlockView({ block }: { block: Block }) {
             </div>
           ))}
         </dl>
+      );
+    case "diagram":
+      return (
+        <figure className={styles.figure}>
+          <Diagram block={block} />
+          <figcaption><Rich>{block.caption}</Rich></figcaption>
+        </figure>
       );
     case "table":
       return (

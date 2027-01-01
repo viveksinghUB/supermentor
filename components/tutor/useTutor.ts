@@ -2,9 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { decideFamiliarity } from "@/lib/decision";
-import { notesForBeat } from "@/lib/notes";
 import { getPack } from "@/lib/packs";
 import { addSession, addWeakSpots, hasTopicSession, markSteady } from "@/lib/progress";
+import { readLines } from "@/lib/ai/lines";
+import type { Ask } from "@/lib/ai/prompt";
 import { initialState } from "@/lib/tutor";
 import type { ChatMessage, Familiarity, TutorReply, TutorState } from "@/lib/types";
 
@@ -19,6 +20,8 @@ export type TutorOptions = {
   confirm?: boolean;
   /** False when the panel only sits beside a page: opening it is not a study session. */
   record?: boolean;
+  /** What is on the open book pages, and the lesson step closest to it. The tutor then answers about the page. */
+  reading?: { keys: string[]; step: number } | null;
 };
 
 function nid() {
@@ -26,7 +29,7 @@ function nid() {
 }
 
 /** The conversation and lesson position for one topic. Shared by the board and the tutor panel. */
-export function useTutor(topicId: string, { repair, path, step, confirm = false, record = true }: TutorOptions = {}) {
+export function useTutor(topicId: string, { repair, path, step, confirm = false, record = true, reading = null }: TutorOptions = {}) {
   const pack = getPack(topicId);
   const [state, setState] = useState<TutorState>(() => initialState(topicId));
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -113,9 +116,14 @@ export function useTutor(topicId: string, { repair, path, step, confirm = false,
     text: string,
     override?: Familiarity,
     repairConcept?: string | null,
+    ask: Ask = "question",
   ) {
     if (!pack || busy) return;
     setBusy(true);
+    const history = messages
+      .filter((item) => item.role !== "system")
+      .slice(-8)
+      .map(({ role, text }) => ({ role, text: text.slice(0, 1500) }));
     if (text.trim()) add({ role: "student", text: text.trim() });
     try {
       const response = await fetch("/api/chat", {
@@ -124,12 +132,22 @@ export function useTutor(topicId: string, { repair, path, step, confirm = false,
         body: JSON.stringify({
           text,
           topicId: pack.id,
-          state: current,
+          state: reading
+            ? { ...current, reading: reading.keys, lessonStep: current.phase === "explaining" ? reading.step : current.lessonStep }
+            : { ...current, reading: undefined },
           earlierSession: hasTopicSession(pack.id),
           override: override ?? null,
           repair: repairConcept ?? null,
+          ask,
+          history,
+          // The reading language chosen in the chapter reader.
+          lang: window.localStorage.getItem("supermentor.lang") === "hi" ? "hi" : "en",
         }),
       });
+      if (response.ok && response.body && response.headers.get("content-type")?.includes("ndjson")) {
+        await readAnswer(response.body);
+        return;
+      }
       const data = (await response.json()) as TutorReply & { error?: string };
       if (!response.ok || !data.state) {
         add({ role: "mentor", text: data.error || "I could not answer just now. Try again in a moment." });
@@ -146,6 +164,35 @@ export function useTutor(topicId: string, { repair, path, step, confirm = false,
     } finally {
       setBusy(false);
     }
+  }
+
+  /** Shows an AI answer as it is written. */
+  async function readAnswer(body: ReadableStream<Uint8Array>) {
+    const id = nid();
+    let text = "";
+    let ended = false;
+    const show = () =>
+      setMessages((current) =>
+        current.some((item) => item.id === id)
+          ? current.map((item) => (item.id === id ? { ...item, text } : item))
+          : [...current, { id, role: "mentor", text, ai: true }],
+      );
+    try {
+      for await (const event of readLines<{ reply?: TutorReply; text?: string; done?: boolean }>(body)) {
+        if (event.reply) {
+          setState(event.reply.state);
+          setSuggestions(event.reply.suggestions);
+        }
+        if (event.text) {
+          text += event.text;
+          show();
+        }
+        if (event.done) ended = true;
+      }
+    } catch {
+      // Handled below: what has arrived stays on the page.
+    }
+    if (!ended) add({ role: "system", text: "The answer was cut off. Ask again to get the rest." });
   }
 
   function goToStep(next: number) {
@@ -181,20 +228,18 @@ export function useTutor(topicId: string, { repair, path, step, confirm = false,
     busy,
     currentMcq,
     goToStep,
+    /** True when the tutor can see which book pages are open. */
+    onPage: Boolean(reading),
     send: (text: string) => void sendWith(state, text),
+    /** A question from the page itself. It is never taken as an answer to the tutor's own quiz. */
+    ask: (text: string) => void sendWith({ ...state, phase: "explaining" }, text),
     /** Explain the step that is on the board, in full. */
     explain: () => {
-      if (beat) add({ role: "student", text: `Explain: ${beat.title}` }, { role: "mentor", text: beat.text });
+      if (reading) void sendWith(state, "Explain this page", undefined, null, "explain");
+      else if (beat) void sendWith(state, `Explain: ${beat.title}`, undefined, null, "explain");
     },
-    /** The main point of every step, then the exam tip. */
-    summarize: () => {
-      if (!pack) return;
-      const points = pack.beats.map((item) => `• ${item.title}: ${notesForBeat(item, pack.topic).bullets[0]}`);
-      add(
-        { role: "student", text: "Summarize this chapter" },
-        { role: "mentor", text: `${points.join("\n\n")}\n\nExam tip: ${pack.examTip}` },
-      );
-    },
+    /** The main points of the chapter, then the exam tip. */
+    summarize: () => void sendWith(state, "Summarize this chapter", undefined, null, "summarize"),
     quiz: () => {
       if (!pack) return;
       recorded.current = false;

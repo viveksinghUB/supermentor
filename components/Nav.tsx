@@ -28,6 +28,21 @@ const ICONS = {
       <path d="M5 7v4l5 5v-4zM5 14v4l5 5v-4zM5 21v4l5 5v-4z" fill="#4b2f78" />
     </>
   ),
+  courses: (
+    <>
+      <path d="M6 3h14l6 6v20H6z" fill="#fff" stroke="#c6556a" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M20 3v6h6" fill="#f3c9d0" stroke="#c6556a" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M12 14l9 5-9 5z" fill="#347879" />
+    </>
+  ),
+  breakdown: (
+    <>
+      <rect x="3" y="4" width="26" height="7" rx="2.5" fill="#4f9ef0" />
+      <rect x="9" y="13" width="20" height="7" rx="2.5" fill="#6a4fd0" />
+      <rect x="15" y="22" width="14" height="7" rx="2.5" fill="#f2b84b" />
+      <path d="M5 14v11h6" stroke="#6a4fd0" strokeWidth="2" strokeLinecap="round" fill="none" />
+    </>
+  ),
   marking: (
     <>
       <path d="M9 20l-2 10 9-4 9 4-2-10z" fill="#f2b84b" />
@@ -69,6 +84,13 @@ const ICONS = {
       <path d="M16 8l2 4 4.5.6-3.3 3.1.8 4.4-4-2.1-4 2.1.8-4.400L9.5 12.6 14 12z" fill="#ffd25e" />
     </>
   ),
+  forum: (
+    <>
+      <path d="M3 8a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-7l-6 5v-5.2A4 4 0 0 1 3 14z" fill="#3a8fd9" />
+      <path d="M13 20h7a5 5 0 0 0 5-5v-3.5a4 4 0 0 1 4 4V21a4 4 0 0 1-3 3.9V29l-5-4h-4a4 4 0 0 1-4-4z" fill="#f2b84b" />
+      <path d="M8 9h10M8 13h6" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 const MAIN: Item[] = [
@@ -79,10 +101,13 @@ const MAIN: Item[] = [
     icon: "learn",
     children: [
       { href: "/shelf", label: "My Books", icon: "books", match: ["/shelf", "/chapters", "/chapter", "/session"] },
+      { href: "/courses", label: "My courses", icon: "courses" },
+      { href: "/breakdown", label: "Problem breakdown", icon: "breakdown" },
       { href: "/marking", label: "Answer marking", icon: "marking" },
     ],
   },
   { href: "/practise", label: "Practice", icon: "practice" },
+  { href: "/forum", label: "Discussion forum", icon: "forum" },
   { href: "/tools", label: "Study Tools", icon: "tools", match: ["/tools", "/bank"] },
   { href: "/stats", label: "Question stats", icon: "stats" },
 ];
@@ -94,9 +119,9 @@ const MINE: Item[] = [
 
 const TABS: Item[] = [
   MAIN[0],
-  { href: "/shelf", label: "Books", icon: "books", match: ["/shelf", "/chapters", "/chapter", "/session", "/marking"] },
+  { href: "/shelf", label: "Books", icon: "books", match: ["/shelf", "/chapters", "/chapter", "/session", "/marking", "/courses"] },
   MAIN[2],
-  { href: "/tools", label: "Tools", icon: "tools", match: ["/tools", "/bank", "/stats"] },
+  { href: "/tools", label: "Tools", icon: "tools", match: ["/tools", "/bank", "/stats", "/breakdown", "/forum"] },
   { href: "/progress", label: "Progress", icon: "activity", match: ["/progress", "/results"] },
 ];
 

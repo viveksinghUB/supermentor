@@ -1,36 +1,21 @@
-import { NextResponse } from "next/server";
-import { requireIdentity } from "../../../cursor/identity";
+import { json, readHistory, streamAnswer } from "@/lib/ai/http";
+import { allowAi, allowTurn, visitorOf } from "@/lib/ai/limits";
+import { aiReady, safeError, startAnswer } from "@/lib/ai/model";
+import { buildMessages, type Ask } from "@/lib/ai/prompt";
 import { getPack } from "@/lib/packs";
-import { applyStudentTurn, choosePath, initialState } from "@/lib/tutor";
-import type { Familiarity, TutorState } from "@/lib/types";
+import { applyStudentTurn, choosePath, explainStep, initialState, summarizeTopic } from "@/lib/tutor";
+import type { Familiarity, TutorReply, TutorState } from "@/lib/types";
 
-const WINDOW_MS = 60_000;
-const MAX_TURNS = 40;
-const hits = new Map<string, number[]>();
+export const maxDuration = 60;
 
-function allowTurn(viewer: string) {
-  const now = Date.now();
-  const recent = (hits.get(viewer) ?? []).filter((time) => now - time < WINDOW_MS);
-  if (recent.length >= MAX_TURNS) {
-    hits.set(viewer, recent);
-    return false;
-  }
-  recent.push(now);
-  hits.set(viewer, recent);
-  return true;
-}
-
-function json(body: unknown, status = 200) {
-  return NextResponse.json(body, {
-    status,
-    headers: { "Cache-Control": "private, no-store" },
-  });
-}
+const BUSY_NOTE = "The AI tutor is busy just now, so this answer comes from the chapter notes.";
 
 export async function POST(request: Request) {
-  const identity = await requireIdentity(request);
-  if (identity instanceof Response) return identity;
-  if (!allowTurn(identity.sub)) {
+  // Other websites must not spend this app's AI allowance from their visitors' browsers.
+  if (request.headers.get("sec-fetch-site") === "cross-site") return json({ error: "Not allowed." }, 403);
+
+  const visitor = visitorOf(request);
+  if (!allowTurn(visitor)) {
     return json({ error: "Please wait a moment before asking again." }, 429);
   }
 
@@ -40,7 +25,7 @@ export async function POST(request: Request) {
   } catch {
     return json({ error: "Send a JSON body." }, 400);
   }
-  if (raw.length > 8000) {
+  if (raw.length > 30_000) {
     return json({ error: "That message is too long." }, 413);
   }
 
@@ -51,6 +36,9 @@ export async function POST(request: Request) {
     earlierSession?: boolean;
     override?: Familiarity | null;
     repair?: string | null;
+    ask?: string;
+    history?: unknown;
+    lang?: string;
   };
 
   try {
@@ -60,7 +48,8 @@ export async function POST(request: Request) {
   }
 
   const topicId = body.topicId || body.state?.topicId || "c10-05";
-  if (!getPack(topicId)) {
+  const pack = getPack(topicId);
+  if (!pack) {
     return json({ error: "Unknown topic." }, 400);
   }
 
@@ -69,10 +58,36 @@ export async function POST(request: Request) {
   const earlierSession = Boolean(body.earlierSession);
   const override = body.override === "new" || body.override === "seen" ? body.override : null;
   const repair = typeof body.repair === "string" ? body.repair.slice(0, 80) : null;
+  const ask: Ask = body.ask === "explain" || body.ask === "summarize" ? body.ask : "question";
 
-  const reply = override
-    ? choosePath(state, override, earlierSession)
-    : applyStudentTurn(state, text, { earlierSession, repair });
+  // The lesson script always decides the phase, the marks and a prepared answer.
+  // The AI only rewrites replies marked "open", where the student asked something.
+  const { open, ...reply } =
+    ask === "explain"
+      ? explainStep(state)
+      : ask === "summarize"
+        ? summarizeTopic(state)
+        : override
+          ? choosePath(state, override, earlierSession)
+          : applyStudentTurn(state, text, { earlierSession, repair });
 
-  return json(reply);
+  if (!open || !aiReady()) return json(reply);
+
+  const fromNotes = () =>
+    json({ ...reply, messages: [{ role: "system", text: BUSY_NOTE }, ...reply.messages] } satisfies TutorReply);
+  if (!allowAi(visitor)) return fromNotes();
+  try {
+    const messages = buildMessages({
+      pack,
+      state: reply.state,
+      history: readHistory(body.history),
+      ask,
+      text,
+      hindi: body.lang === "hi",
+    });
+    return streamAnswer(await startAnswer(messages, request.signal), { ...reply, messages: [] });
+  } catch (error) {
+    console.error("AI answer failed:", safeError(error));
+    return fromNotes();
+  }
 }

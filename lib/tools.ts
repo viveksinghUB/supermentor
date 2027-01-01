@@ -9,6 +9,8 @@ export type ToolId =
   | "bank"
   | "stats"
   | "marking"
+  | "breakdown"
+  | "course"
   | "all";
 
 export type Tool = {
@@ -37,6 +39,22 @@ export const TOOLS: Tool[] = [
     short: "Every formula on one page",
     long: "Every formula in the chapter on one page, with units and a solved example.",
     group: "learn",
+  },
+  {
+    id: "breakdown",
+    name: "Problem breakdown",
+    short: "Solve hard sums one part at a time",
+    long: "Hard problems cut into small parts, with similar ones to practise. Add your own too.",
+    group: "learn",
+    page: "/breakdown",
+  },
+  {
+    id: "course",
+    name: "Course from a PDF",
+    short: "Turn your own chapter into a lesson",
+    long: "Open a chapter or paper you have as a PDF and get lessons, quick checks and a test from it.",
+    group: "learn",
+    page: "/courses",
   },
   {
     id: "stats",
@@ -84,7 +102,14 @@ export const TOOLS: Tool[] = [
   },
 ];
 
-export const HOME_TOOLS: ToolId[] = ["explainer", "flashcards", "formulas", "quiz", "rapid", "bank", "stats"];
+/** The tools offered under the home chat box. The rest are one tap away in Study Tools. */
+export function homeTools(classLevel: number): Tool[] {
+  const ids: ToolId[] =
+    classLevel === 12
+      ? ["breakdown", "explainer", "flashcards", "quiz"]
+      : ["explainer", "flashcards", "quiz", "formulas"];
+  return ids.map(toolById).filter((tool): tool is Tool => Boolean(tool));
+}
 
 export function toolById(id: ToolId) {
   return TOOLS.find((tool) => tool.id === id);

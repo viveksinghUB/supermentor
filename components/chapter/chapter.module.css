@@ -11,6 +11,11 @@
 .reader[data-aside] { max-width: 1320px; }
 .reader em { padding-right: 0.08em; }
 
+.hindi { font-family: var(--font-main), var(--font-deva), sans-serif; }
+.hindi :is(h1, h2, h3) { letter-spacing: 0; line-height: 1.4; }
+.hindi .article, .hindi .says, .hindi figcaption { line-height: 1.8; }
+.langSwitch { margin-left: auto; flex: none; }
+
 .head { display: flex; gap: 0.9rem; align-items: center; }
 .head h1 { margin: 0; font-size: clamp(1.35rem, 2.6vw, 1.8rem); }
 .head p { margin: 0.2rem 0 0; color: var(--ink-soft); font-size: 0.95rem; }
@@ -200,6 +205,9 @@ ol.list { list-style: decimal; }
   .aside { position: static; height: 36rem; }
 }
 @media (max-width: 680px) {
+  .head { flex-wrap: wrap; }
+  .head > div:first-of-type { flex: 1 1 calc(100% - 5rem); } /* the language switch drops to its own row */
+  .langSwitch { margin-left: 0; }
   .reader { padding: 1rem 0.75rem 3rem; }
   .pills { flex-wrap: nowrap; overflow-x: auto; margin-inline: -0.75rem; padding: 0 0.75rem 0.4rem; }
   .page, .checks { padding: 1.15rem 1rem; }

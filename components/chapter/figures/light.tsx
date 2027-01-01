@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type ComponentType, type ReactNode } from "react";
+import { useText } from "../lang";
 import { Canvas, Controls, Readouts, Says, Segments, Slider } from "./ui";
 
 const RAY = "var(--tone-light)";
@@ -119,11 +120,12 @@ function AngleMark({ x, y, angle, up, right, name }: { x: number; y: number; ang
 /* ---------- Lake at sunset ---------- */
 
 function LakeHero() {
+  const t = useText();
   const id = useSvgId();
   const shore = 232;
   const pines = [14, 44, 70, 102, 508, 540, 566, 600, 628];
   return (
-    <Canvas label="A lake at sunset. The sun, hills, trees and a sailing boat are all reflected in the still water." height={420}>
+    <Canvas label={t("A lake at sunset. The sun, hills, trees and a sailing boat are all reflected in the still water.", "सूर्यास्त के समय एक झील। शांत पानी में सूर्य, पहाड़, पेड़ और एक पाल वाली नाव का प्रतिबिंब दिख रहा है।")} height={420}>
       <defs>
         <linearGradient id={`${id}sky`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#2b3a78" />
@@ -201,6 +203,7 @@ function LakeHero() {
 /* ---------- Laws of reflection ---------- */
 
 function ReflectionLaws() {
+  const t = useText();
   const [angle, setAngle] = useState(40);
   const x = 320;
   const y = 290;
@@ -208,7 +211,7 @@ function ReflectionLaws() {
   const dy = 235 * Math.cos(rad(angle));
   return (
     <div>
-      <Canvas label={`A ray hits a flat mirror at ${angle} degrees from the normal and leaves at ${angle} degrees on the other side.`} height={335}>
+      <Canvas label={t(`A ray hits a flat mirror at ${angle} degrees from the normal and leaves at ${angle} degrees on the other side.`, `एक किरण समतल दर्पण पर अभिलंब से ${angle} डिग्री के कोण पर गिरती है और दूसरी ओर ${angle} डिग्री पर लौटती है।`)} height={335}>
         <g stroke="var(--ink-soft)" strokeWidth="2">
           {Array.from({ length: 24 }, (_, index) => (
             <line key={index} x1={84 + index * 21} y1={y + 4} x2={72 + index * 21} y2={y + 18} />
@@ -229,23 +232,23 @@ function ReflectionLaws() {
         )}
         <AngleMark x={x} y={y} angle={angle} up right={false} name="i" />
         <AngleMark x={x} y={y} angle={angle} up right name="r" />
-        <Label x={x} y={22}>Normal</Label>
-        <Label x={76} y={y - 10} anchor="start" fill={GLASS}>Mirror</Label>
+        <Label x={x} y={22}>{t("Normal", "अभिलंब")}</Label>
+        <Label x={76} y={y - 10} anchor="start" fill={GLASS}>{t("Mirror", "दर्पण")}</Label>
       </Canvas>
       <Controls>
-        <Slider label="Angle of incidence" value={angle} min={0} max={75} unit="°" onChange={setAngle} />
+        <Slider label={t("Angle of incidence", "आपतन कोण")} value={angle} min={0} max={75} unit="°" onChange={setAngle} />
       </Controls>
       <Readouts
         items={[
-          { label: "Angle of incidence, i", value: `${angle}°` },
-          { label: "Angle of reflection, r", value: `${angle}°` },
-          { label: "Ray to mirror surface", value: `${90 - angle}°`, tone: "c" },
+          { label: t("Angle of incidence, i", "आपतन कोण, i"), value: `${angle}°` },
+          { label: t("Angle of reflection, r", "परावर्तन कोण, r"), value: `${angle}°` },
+          { label: t("Ray to mirror surface", "किरण और दर्पण के बीच"), value: `${90 - angle}°`, tone: "c" },
         ]}
       />
       <Says>
         {angle === 0
-          ? "The ray comes in along the normal, so it goes straight back the way it came."
-          : `The ray leaves at ${angle}°, the same angle it came in at. Both are measured from the normal.`}
+          ? t("The ray comes in along the normal, so it goes straight back the way it came.", "किरण अभिलंब के अनुदिश आती है, इसलिए वह उसी रास्ते सीधे लौट जाती है।")
+          : t(`The ray leaves at ${angle}°, the same angle it came in at. Both are measured from the normal.`, `किरण ${angle}° पर लौटती है, यानी उसी कोण पर जिस पर आई थी। दोनों कोण अभिलंब से मापे जाते हैं।`)}
       </Says>
     </div>
   );
@@ -258,6 +261,17 @@ type Picture = { v: number | null; m: number; size: string; kind: string; stands
 /** One 12 cm focal length for both labs, so mirrors and lenses are easy to compare. */
 const FOCAL = 12;
 const TALL = 36;
+
+/** The words in a Picture, in Hindi. */
+const HINDI: Record<string, string> = {
+  real: "वास्तविक",
+  virtual: "आभासी",
+  inverted: "उल्टा",
+  erect: "सीधा",
+  larger: "बिंब से बड़ा",
+  smaller: "बिंब से छोटा",
+  "same size": "बिंब के बराबर",
+};
 
 function describe(v: number | null, m: number, real: boolean): Picture {
   const grown = Math.abs(m);
@@ -280,14 +294,15 @@ export function lensImage(distance: number, f: number): Picture {
 }
 
 function LabReadouts({ distance, picture }: { distance: number; picture: Picture }) {
+  const t = useText();
   const none = picture.v === null;
   return (
     <Readouts
       items={[
-        { label: "Object distance, *u*", value: `−${distance} cm`, tone: "a" },
-        { label: "Image distance, *v*", value: none ? "at infinity" : `${signed(picture.v!)} cm`, tone: "b" },
-        { label: "Magnification, *m*", value: none ? "not defined" : signed(picture.m, 2), tone: "b" },
-        { label: "Image", value: none ? "none formed" : `${picture.kind}, ${picture.stands}, ${picture.size}` },
+        { label: t("Object distance, *u*", "बिंब दूरी, *u*"), value: `−${distance} cm`, tone: "a" },
+        { label: t("Image distance, *v*", "प्रतिबिंब दूरी, *v*"), value: none ? t("at infinity", "अनंत पर") : `${signed(picture.v!)} cm`, tone: "b" },
+        { label: t("Magnification, *m*", "आवर्धन, *m*"), value: none ? t("not defined", "परिभाषित नहीं") : signed(picture.m, 2), tone: "b" },
+        { label: t("Image", "प्रतिबिंब"), value: none ? t("none formed", "नहीं बनता") : t(`${picture.kind}, ${picture.stands}, ${picture.size}`, `${HINDI[picture.kind]}, ${HINDI[picture.stands]}, ${HINDI[picture.size]}`) },
       ]}
     />
   );
@@ -308,6 +323,7 @@ const inside = (x: number, y: number) => x >= 8 && x <= 632 && y >= 8 && y <= 35
 
 /** Arrow plus name for the image, or a note when it falls outside the drawing. */
 function ImageArrow({ x, picture }: { x: number; picture: Picture }) {
+  const t = useText();
   if (picture.v === null) return null;
   const tip = AXIS - picture.m * TALL;
   if (!inside(x, tip)) return null;
@@ -316,7 +332,7 @@ function ImageArrow({ x, picture }: { x: number; picture: Picture }) {
   return (
     <>
       <Standing x={x} axis={AXIS} tip={tip} color={IMAGE} virtual={picture.kind === "virtual"} />
-      <Label x={Math.min(610, Math.max(30, x))} y={Math.min(352, Math.max(18, nameY))} fill={IMAGE} bold>Image</Label>
+      <Label x={Math.min(610, Math.max(30, x))} y={Math.min(352, Math.max(18, nameY))} fill={IMAGE} bold>{t("Image", "प्रतिबिंब")}</Label>
     </>
   );
 }
@@ -334,9 +350,24 @@ function labSays(distance: number, picture: Picture, x: number, tool: "mirror" |
     : `${nature} The rays spread out. The dashed lines show where they seem to come from.`;
 }
 
+function labSaysHindi(distance: number, picture: Picture, x: number, tool: "mirror" | "lens") {
+  if (picture.v === null) {
+    return "बिंब ठीक F पर है। किरणें एक-दूसरे के समांतर निकलती हैं, इसलिए वे कभी नहीं मिलतीं और किसी निश्चित दूरी पर प्रतिबिंब नहीं बनता।";
+  }
+  const nature = `प्रतिबिंब **${HINDI[picture.kind]}, ${HINDI[picture.stands]} और ${HINDI[picture.size]}** है।`;
+  if (!inside(x, AXIS - picture.m * TALL)) {
+    const why = inside(x, AXIS) ? "इतना ऊँचा है" : "इतनी दूर है";
+    return `${nature} यह ${why} कि इस चित्र में नहीं आता। यह ${tool === "mirror" ? "दर्पण" : "लेंस"} से ${num(Math.abs(picture.v))} cm दूर बनता है।`;
+  }
+  return picture.kind === "real"
+    ? `${nature} किरणें सचमुच मिलती हैं, इसलिए वहाँ रखे परदे पर प्रतिबिंब दिखेगा।`
+    : `${nature} किरणें फैल जाती हैं। टूटी रेखाएँ दिखाती हैं कि वे कहाँ से आती हुई लगती हैं।`;
+}
+
 /* ---------- Mirror lab ---------- */
 
 function MirrorLab() {
+  const t = useText();
   const id = useSvgId();
   const [shape, setShape] = useState<"concave" | "convex">("concave");
   const [distance, setDistance] = useState(30);
@@ -356,13 +387,13 @@ function MirrorLab() {
   const surface = `M${plane + bulge} 30 Q${plane - bulge} ${AXIS} ${plane + bulge} 330`;
   return (
     <div>
-      <Canvas label={`Ray diagram for a ${shape} mirror with the object ${distance} centimetres away.`}>
+      <Canvas label={t(`Ray diagram for a ${shape} mirror with the object ${distance} centimetres away.`, `${shape === "concave" ? "अवतल" : "उत्तल"} दर्पण का किरण आरेख। बिंब ${distance} सेंटीमीटर दूर है।`)}>
         <defs>
           <clipPath id={id}><rect width="640" height="360" /></clipPath>
         </defs>
         <g clipPath={`url(#${id})`}>
           <rect x={plane} width={640 - plane} height="360" fill="var(--board)" />
-          <Label x={632} y={346} anchor="end" size={15} fill="var(--ink-soft)">Behind the mirror</Label>
+          <Label x={632} y={346} anchor="end" size={15} fill="var(--ink-soft)">{t("Behind the mirror", "दर्पण के पीछे")}</Label>
           <line x1="0" y1={AXIS} x2="640" y2={AXIS} stroke="var(--ink-soft)" strokeWidth="1.5" />
           <path d={surface} transform="translate(5 0)" fill="none" stroke="var(--line)" strokeWidth="8" />
           <path d={surface} fill="none" stroke={GLASS} strokeWidth="5" />
@@ -386,20 +417,20 @@ function MirrorLab() {
               { x: plane + 2 * f * scale, name: "C" },
             ]}
           />
-          <Label x={Math.max(32, ox)} y={top - 9} fill={OBJECT} bold>Object</Label>
+          <Label x={Math.max(32, ox)} y={top - 9} fill={OBJECT} bold>{t("Object", "बिंब")}</Label>
         </g>
       </Canvas>
       <Controls>
         <Segments
-          label="Kind of mirror"
-          options={[{ value: "concave", label: "Concave" }, { value: "convex", label: "Convex" }]}
+          label={t("Kind of mirror", "दर्पण का प्रकार")}
+          options={[{ value: "concave", label: t("Concave", "अवतल") }, { value: "convex", label: t("Convex", "उत्तल") }]}
           value={shape}
           onChange={setShape}
         />
-        <Slider label="Object distance" value={distance} min={4} max={60} unit=" cm" onChange={setDistance} />
+        <Slider label={t("Object distance", "बिंब दूरी")} value={distance} min={4} max={60} unit=" cm" onChange={setDistance} />
       </Controls>
       <LabReadouts distance={distance} picture={picture} />
-      <Says>{labSays(distance, picture, ix, "mirror")}</Says>
+      <Says>{t(labSays(distance, picture, ix, "mirror"), labSaysHindi(distance, picture, ix, "mirror"))}</Says>
     </div>
   );
 }
@@ -407,6 +438,7 @@ function MirrorLab() {
 /* ---------- Lens lab ---------- */
 
 function LensLab() {
+  const t = useText();
   const id = useSvgId();
   const [shape, setShape] = useState<"convex" | "concave">("convex");
   const [distance, setDistance] = useState(30);
@@ -427,7 +459,7 @@ function LensLab() {
       : `M${plane - 16} 36 H${plane + 16} Q${plane - 8} ${AXIS} ${plane + 16} 324 H${plane - 16} Q${plane + 8} ${AXIS} ${plane - 16} 36Z`;
   return (
     <div>
-      <Canvas label={`Ray diagram for a ${shape} lens with the object ${distance} centimetres away.`}>
+      <Canvas label={t(`Ray diagram for a ${shape} lens with the object ${distance} centimetres away.`, `${shape === "concave" ? "अवतल" : "उत्तल"} लेंस का किरण आरेख। बिंब ${distance} सेंटीमीटर दूर है।`)}>
         <defs>
           <clipPath id={id}><rect width="640" height="360" /></clipPath>
         </defs>
@@ -457,20 +489,20 @@ function LensLab() {
               { x: plane + 2 * FOCAL * scale, name: "2F" },
             ]}
           />
-          <Label x={Math.max(32, ox)} y={top - 9} fill={OBJECT} bold>Object</Label>
+          <Label x={Math.max(32, ox)} y={top - 9} fill={OBJECT} bold>{t("Object", "बिंब")}</Label>
         </g>
       </Canvas>
       <Controls>
         <Segments
-          label="Kind of lens"
-          options={[{ value: "convex", label: "Convex" }, { value: "concave", label: "Concave" }]}
+          label={t("Kind of lens", "लेंस का प्रकार")}
+          options={[{ value: "convex", label: t("Convex", "उत्तल") }, { value: "concave", label: t("Concave", "अवतल") }]}
           value={shape}
           onChange={setShape}
         />
-        <Slider label="Object distance" value={distance} min={4} max={60} unit=" cm" onChange={setDistance} />
+        <Slider label={t("Object distance", "बिंब दूरी")} value={distance} min={4} max={60} unit=" cm" onChange={setDistance} />
       </Controls>
       <LabReadouts distance={distance} picture={picture} />
-      <Says>{labSays(distance, picture, ix, "lens")}</Says>
+      <Says>{t(labSays(distance, picture, ix, "lens"), labSaysHindi(distance, picture, ix, "lens"))}</Says>
     </div>
   );
 }
@@ -478,6 +510,7 @@ function LensLab() {
 /* ---------- Sign convention ---------- */
 
 function Signs() {
+  const t = useText();
   const pole = 380;
   const axis = 175;
   const arrow = (x1: number, y1: number, x2: number, y2: number, color: string) => (
@@ -487,7 +520,7 @@ function Signs() {
     </g>
   );
   return (
-    <Canvas label="Sign convention. Distances from the pole are negative to the left, where the object stands, and positive to the right. Heights are positive above the axis and negative below it." height={340}>
+    <Canvas label={t("Sign convention. Distances from the pole are negative to the left, where the object stands, and positive to the right. Heights are positive above the axis and negative below it.", "चिह्न परिपाटी। ध्रुव से बाईं ओर, जहाँ बिंब रखा है, दूरियाँ ऋणात्मक हैं और दाईं ओर धनात्मक। अक्ष से ऊपर की ऊँचाई धनात्मक है और नीचे की ऋणात्मक।")} height={340}>
       <rect x="0" y="0" width={pole} height="340" fill={OBJECT} fillOpacity="0.06" />
       <rect x={pole} y="0" width={640 - pole} height="340" fill={IMAGE} fillOpacity="0.08" />
       <line x1="16" y1={axis} x2="624" y2={axis} stroke="var(--ink-soft)" strokeWidth="1.5" />
@@ -495,17 +528,17 @@ function Signs() {
       <circle cx={pole} cy={axis} r="5" fill="var(--ink)" />
       <Label x={pole + 14} y={axis + 24} bold>P</Label>
       <Ray x1={24} y1={60} x2={190} y2={60} />
-      <Label x={107} y={42}>Light travels this way</Label>
+      <Label x={107} y={42}>{t("Light travels this way", "प्रकाश की दिशा")}</Label>
       <Standing x={130} axis={axis} tip={axis - 70} color={OBJECT} />
-      <Label x={130} y={axis + 24} fill={OBJECT} bold>Object</Label>
+      <Label x={130} y={axis + 24} fill={OBJECT} bold>{t("Object", "बिंब")}</Label>
       {arrow(pole - 6, 250, 40, 250, OBJECT)}
-      <Label x={205} y={280} fill={OBJECT} bold>Against the light: negative −</Label>
+      <Label x={205} y={280} fill={OBJECT} bold>{t("Against the light: negative −", "प्रकाश के विपरीत: −")}</Label>
       {arrow(pole + 6, 250, 610, 250, IMAGE)}
-      <Label x={508} y={280} fill={IMAGE} bold>With the light: positive +</Label>
+      <Label x={508} y={280} fill={IMAGE} bold>{t("With the light: positive +", "प्रकाश की दिशा में: +")}</Label>
       {arrow(480, axis - 4, 480, 80, "var(--ink)")}
-      <Label x={496} y={110} anchor="start">Above: +</Label>
+      <Label x={496} y={110} anchor="start">{t("Above: +", "ऊपर: +")}</Label>
       {arrow(480, axis + 4, 480, 226, "var(--ink)")}
-      <Label x={496} y={212} anchor="start">Below: −</Label>
+      <Label x={496} y={212} anchor="start">{t("Below: −", "नीचे: −")}</Label>
     </Canvas>
   );
 }
@@ -513,24 +546,25 @@ function Signs() {
 /* ---------- Refraction ---------- */
 
 const MEDIA = {
-  water: { name: "Water", n: 1.33 },
-  glass: { name: "Glass", n: 1.5 },
-  diamond: { name: "Diamond", n: 2.42 },
+  water: { name: "Water", hindi: "पानी", n: 1.33 },
+  glass: { name: "Glass", hindi: "काँच", n: 1.5 },
+  diamond: { name: "Diamond", hindi: "हीरा", n: 2.42 },
 };
 
 export const refracted = (angle: number, n: number) => deg(Math.asin(Math.sin(rad(angle)) / n));
 
 function Refraction() {
+  const t = useText();
   const [angle, setAngle] = useState(50);
   const [medium, setMedium] = useState<keyof typeof MEDIA>("water");
-  const { name, n } = MEDIA[medium];
+  const { name, hindi, n } = MEDIA[medium];
   const r = refracted(angle, n);
   const x = 320;
   const y = 180;
   const long = 172;
   return (
     <div>
-      <Canvas label={`Light passes from air into ${name.toLowerCase()} at ${angle} degrees and bends to ${num(r)} degrees from the normal.`}>
+      <Canvas label={t(`Light passes from air into ${name.toLowerCase()} at ${angle} degrees and bends to ${num(r)} degrees from the normal.`, `प्रकाश हवा से ${hindi === "हीरा" ? "हीरे" : hindi} में ${angle} डिग्री पर जाता है और मुड़कर अभिलंब से ${num(r)} डिग्री पर हो जाता है।`)}>
         <rect y={y} width="640" height="180" fill={GLASS} fillOpacity={0.08 + (n - 1) * 0.12} />
         <line x1="0" y1={y} x2="640" y2={y} stroke={GLASS} strokeWidth="3" />
         <Dashed x1={x} y1={8} x2={x} y2={352} stroke="var(--ink-soft)" />
@@ -541,34 +575,34 @@ function Refraction() {
         <Ray x1={x} y1={y} x2={x + long * Math.sin(rad(r))} y2={y + long * Math.cos(rad(r))} at={0.72} />
         <AngleMark x={x} y={y} angle={angle} up right={false} name="i" />
         <AngleMark x={x} y={y} angle={r} up={false} right name="r" />
-        <Label x={18} y={30} anchor="start" bold>Air</Label>
-        <Label x={18} y={342} anchor="start" bold fill={GLASS}>{name}</Label>
-        <Label x={622} y={30} anchor="end" size={15} fill="var(--ink-soft)">Dashed line: path with no bending</Label>
+        <Label x={18} y={30} anchor="start" bold>{t("Air", "हवा")}</Label>
+        <Label x={18} y={342} anchor="start" bold fill={GLASS}>{t(name, hindi)}</Label>
+        <Label x={622} y={30} anchor="end" size={15} fill="var(--ink-soft)">{t("Dashed line: path with no bending", "टूटी रेखा: बिना मुड़े रास्ता")}</Label>
       </Canvas>
       <Controls>
         <Segments
-          label="Second medium"
+          label={t("Second medium", "दूसरा माध्यम")}
           options={[
-            { value: "water", label: "Water" },
-            { value: "glass", label: "Glass" },
-            { value: "diamond", label: "Diamond" },
+            { value: "water", label: t("Water", "पानी") },
+            { value: "glass", label: t("Glass", "काँच") },
+            { value: "diamond", label: t("Diamond", "हीरा") },
           ]}
           value={medium}
           onChange={setMedium}
         />
-        <Slider label="Angle of incidence" value={angle} min={0} max={80} unit="°" onChange={setAngle} />
+        <Slider label={t("Angle of incidence", "आपतन कोण")} value={angle} min={0} max={80} unit="°" onChange={setAngle} />
       </Controls>
       <Readouts
         items={[
-          { label: "Angle of refraction, r", value: `${num(r)}°` },
-          { label: "[[sin i|sin r]]", value: angle === 0 ? "not defined at 0°" : n.toFixed(2), tone: "c" },
-          { label: `Speed of light in ${name.toLowerCase()}`, value: `${(3 / n).toFixed(2)} × 10^{8} m/s` },
+          { label: t("Angle of refraction, r", "अपवर्तन कोण, r"), value: `${num(r)}°` },
+          { label: "[[sin i|sin r]]", value: angle === 0 ? t("not defined at 0°", "0° पर परिभाषित नहीं") : n.toFixed(2), tone: "c" },
+          { label: t(`Speed of light in ${name.toLowerCase()}`, `${hindi === "हीरा" ? "हीरे" : hindi} में प्रकाश की चाल`), value: `${(3 / n).toFixed(2)} × 10^{8} m/s` },
         ]}
       />
       <Says>
         {angle === 0
-          ? "The light goes in along the normal. It slows down, but it does not bend."
-          : `The ray bends towards the normal, from ${angle}° to ${num(r)}°. Change the angle: the ratio stays at ${n.toFixed(2)}.`}
+          ? t("The light goes in along the normal. It slows down, but it does not bend.", "प्रकाश अभिलंब के अनुदिश अंदर जाता है। उसकी चाल कम होती है, पर वह मुड़ता नहीं।")
+          : t(`The ray bends towards the normal, from ${angle}° to ${num(r)}°. Change the angle: the ratio stays at ${n.toFixed(2)}.`, `किरण अभिलंब की ओर मुड़ती है: ${angle}° से ${num(r)}°। कोण बदलिए, अनुपात ${n.toFixed(2)} ही रहेगा।`)}
       </Says>
     </div>
   );
@@ -585,6 +619,7 @@ export function slabShift(angle: number) {
 }
 
 function GlassSlab() {
+  const t = useText();
   const [angle, setAngle] = useState(50);
   const r = refracted(angle, SLAB.n);
   const sin = Math.sin(rad(angle));
@@ -600,9 +635,9 @@ function GlassSlab() {
   const foot = { x: x + along * sin, y: topY + along * cos };
   return (
     <div>
-      <Canvas label={`Light crosses a glass slab. It enters at ${angle} degrees and leaves at ${angle} degrees, shifted sideways.`}>
+      <Canvas label={t(`Light crosses a glass slab. It enters at ${angle} degrees and leaves at ${angle} degrees, shifted sideways.`, `प्रकाश काँच के स्लैब से गुज़रता है। वह ${angle} डिग्री पर अंदर जाता है और ${angle} डिग्री पर ही बाहर आता है, पर थोड़ा खिसककर।`)}>
         <rect x="60" y={topY} width="520" height={SLAB.px} fill={GLASS} fillOpacity="0.14" stroke={GLASS} strokeWidth="2.5" />
-        <Label x={564} y={topY + 26} anchor="end" fill={GLASS} bold>Glass slab</Label>
+        <Label x={564} y={topY + 26} anchor="end" fill={GLASS} bold>{t("Glass slab", "काँच का स्लैब")}</Label>
         <Dashed x1={x} y1={topY - 80} x2={x} y2={topY + 64} stroke="var(--ink-soft)" />
         <Dashed x1={exit} y1={lowY - 64} x2={exit} y2={lowY + 84} stroke="var(--ink-soft)" />
         <Dashed x1={x} y1={topY} x2={x + straight * sin} y2={topY + straight * cos} stroke="var(--ink-soft)" />
@@ -612,20 +647,20 @@ function GlassSlab() {
         <Ray x1={exit} y1={lowY} x2={exit + out * sin} y2={lowY + out * cos} at={0.65} />
         <Label x={x - 72 * Math.sin(rad(angle / 2))} y={topY - 72 * Math.cos(rad(angle / 2)) + 6} size={19} bold>i</Label>
         <Label x={exit + 72 * Math.sin(rad(angle / 2))} y={lowY + 72 * Math.cos(rad(angle / 2)) + 6} size={19} bold>e</Label>
-        <Label x={foot.x + 14} y={foot.y - 4} anchor="start" fill={IMAGE} bold>Shift</Label>
+        <Label x={foot.x + 14} y={foot.y - 4} anchor="start" fill={IMAGE} bold>{t("Shift", "विस्थापन")}</Label>
       </Canvas>
       <Controls>
-        <Slider label="Angle of incidence" value={angle} min={20} max={70} unit="°" onChange={setAngle} />
+        <Slider label={t("Angle of incidence", "आपतन कोण")} value={angle} min={20} max={70} unit="°" onChange={setAngle} />
       </Controls>
       <Readouts
         items={[
-          { label: "Angle inside the glass", value: `${num(r)}°` },
-          { label: "Angle of emergence, e", value: `${angle}°` },
-          { label: "Sideways shift, slab 6 cm thick", value: `${num(slabShift(angle))} cm`, tone: "b" },
+          { label: t("Angle inside the glass", "काँच के अंदर का कोण"), value: `${num(r)}°` },
+          { label: t("Angle of emergence, e", "निर्गत कोण, e"), value: `${angle}°` },
+          { label: t("Sideways shift, slab 6 cm thick", "पार्श्विक विस्थापन, 6 cm मोटा स्लैब"), value: `${num(slabShift(angle))} cm`, tone: "b" },
         ]}
       />
       <Says>
-        {`The ray comes out at ${angle}°, parallel to the way it went in, but moved sideways. A steeper slant gives a bigger shift.`}
+        {t(`The ray comes out at ${angle}°, parallel to the way it went in, but moved sideways. A steeper slant gives a bigger shift.`, `किरण ${angle}° पर बाहर आती है। वह अंदर जाने वाली किरण के समांतर है, पर एक ओर खिसकी हुई। आपतन कोण जितना बड़ा, विस्थापन उतना अधिक।`)}
       </Says>
     </div>
   );
@@ -658,6 +693,7 @@ function PencilPart({ from, to, tip }: { from: [number, number]; to: [number, nu
 }
 
 function PencilInWater() {
+  const t = useText();
   const id = useSvgId();
   const [full, setFull] = useState<"water" | "empty">("water");
   const surface = 165;
@@ -669,7 +705,7 @@ function PencilInWater() {
   const water = full === "water";
   return (
     <div>
-      <Canvas label={water ? "A pencil standing in a glass of water looks bent where it meets the water." : "The same pencil in an empty glass looks straight."}>
+      <Canvas label={water ? t("A pencil standing in a glass of water looks bent where it meets the water.", "पानी के गिलास में रखी पेंसिल पानी की सतह पर मुड़ी हुई दिखती है।") : t("The same pencil in an empty glass looks straight.", "वही पेंसिल खाली गिलास में सीधी दिखती है।")}>
         <defs>
           <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#8fd0ee" stopOpacity="0.55" />
@@ -693,23 +729,23 @@ function PencilInWater() {
         <path d="M462 120 L452 270" stroke="#fff" strokeWidth="7" strokeLinecap="round" opacity="0.55" />
         {water && (
           <>
-            <Label x={634} y={seen[1] - 6} anchor="end" fill={IMAGE} bold>You see it here</Label>
-            <Label x={634} y={real[1] + 8} anchor="end">It is really here</Label>
+            <Label x={634} y={seen[1] - 6} anchor="end" fill={IMAGE} bold>{t("You see it here", "यहाँ दिखती है")}</Label>
+            <Label x={634} y={real[1] + 8} anchor="end">{t("It is really here", "असल में यहाँ")}</Label>
           </>
         )}
       </Canvas>
       <Controls>
         <Segments
-          label="What is in the glass"
-          options={[{ value: "empty", label: "Empty glass" }, { value: "water", label: "Add water" }]}
+          label={t("What is in the glass", "गिलास में क्या है")}
+          options={[{ value: "empty", label: t("Empty glass", "खाली गिलास") }, { value: "water", label: t("Add water", "पानी डालें") }]}
           value={full}
           onChange={setFull}
         />
       </Controls>
       <Says>
         {water
-          ? "Light from the pencil bends as it leaves the water. Your eye traces it back in a straight line, so the underwater part looks higher than it is."
-          : "With no water, light from the whole pencil reaches your eye without bending, so the pencil looks straight."}
+          ? t("Light from the pencil bends as it leaves the water. Your eye traces it back in a straight line, so the underwater part looks higher than it is.", "पेंसिल से आता प्रकाश पानी से निकलते समय मुड़ता है। आँख उसे सीधी रेखा में आता मानती है, इसलिए पानी के अंदर का भाग असल से ऊपर दिखता है।")
+          : t("With no water, light from the whole pencil reaches your eye without bending, so the pencil looks straight.", "पानी न हो, तो पूरी पेंसिल से प्रकाश बिना मुड़े आँख तक पहुँचता है, इसलिए पेंसिल सीधी दिखती है।")}
       </Says>
     </div>
   );

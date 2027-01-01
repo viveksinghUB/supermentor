@@ -34,3 +34,9 @@ To share a copy with only some people on Vercel, set Deployment Protection to Al
 To let in only people who have a code, set `ACCESS_CODE`. The server checks it before any page or AI call, and each browser asks once. A new code signs everyone out. A Vercel copy with a Claude key stays shut until the code is set.
 
 Request limits are counted in each server's memory. They slow misuse but are not exact, so also set a spending limit with the AI host.
+
+## Book reader
+
+The two full chapters open as a book with pages that turn, at `/chapter/10/Mathematics/8` and `/chapter/10/Science/9`. The book shows either the app's own chapter or the official NCERT one. The tutor sits beside it and is told which of our pages are open.
+
+`/api/ncert/<file>` passes on the official PDFs listed in `lib/books`, unchanged and cached. NCERT's [website policy](https://ncert.nic.in/website-policies.php?ln=en) allows free reproduction with credit, so keep the credit line under the book. A notice printed in NCERT's Class 9 maths book says otherwise, and NCERT has not been asked. To stop showing the files, delete that route: students can still open a PDF they downloaded. Do not commit NCERT's files here.

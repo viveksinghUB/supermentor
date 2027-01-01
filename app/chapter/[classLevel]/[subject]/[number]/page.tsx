@@ -3,10 +3,9 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect } from "react";
-import { ChapterReader } from "@/components/chapter/ChapterReader";
+import { BookReader } from "@/components/book/BookReader";
 import { useReadingLang } from "@/components/chapter/lang";
 import { LangScope } from "@/components/chapter/LangScope";
-import { ChapterTutor } from "@/components/tutor/TutorPanel";
 import { getRichChapter } from "@/lib/chapters";
 import { findChapter } from "@/lib/curriculum";
 import { getPack } from "@/lib/packs";
@@ -41,14 +40,7 @@ export default function ChapterHomePage() {
   if (rich) {
     return (
       <LangScope lang={lang}>
-        <ChapterReader
-          chapter={chapter}
-          rich={rich}
-          pack={pack}
-          lang={lang}
-          onLang={setLang}
-          aside={<ChapterTutor topicId={pack.id} />}
-        />
+        <BookReader key={pack.id} chapter={chapter} rich={rich} pack={pack} lang={lang} onLang={setLang} />
       </LangScope>
     );
   }

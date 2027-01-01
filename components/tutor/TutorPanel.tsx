@@ -34,7 +34,7 @@ export function TutorPanel({ tutor, onClose }: { tutor: Tutor; onClose?: () => v
   }
 
   const actions = [
-    { name: "Explain", note: "This step in full", icon: "bulb", tone: "amber", run: tutor.explain },
+    { name: "Explain", note: tutor.onPage ? "The open page" : "This step in full", icon: "bulb", tone: "amber", run: tutor.explain },
     { name: "Ask Doubt", note: "In your own words", icon: "doubt", tone: "blue", run: () => inputRef.current?.focus() },
     { name: "Summarize", note: "The key ideas", icon: "lines", tone: "violet", run: tutor.summarize },
     { name: "Quiz me", note: "Test what you know", icon: "check", tone: "green", run: tutor.quiz },
@@ -66,7 +66,7 @@ export function TutorPanel({ tutor, onClose }: { tutor: Tutor; onClose?: () => v
       <div className="tutor-body" ref={scroller} aria-live="polite" aria-busy={busy}>
         {empty ? (
           <div className="tutor-welcome">
-            <h2>How can I help with this chapter?</h2>
+            <h2>{tutor.onPage ? "How can I help with this page?" : "How can I help with this chapter?"}</h2>
             <p>Pick one, or ask your own question below.</p>
           </div>
         ) : (

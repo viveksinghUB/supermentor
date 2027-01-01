@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect } from "react";
 import { ChapterReader } from "@/components/chapter/ChapterReader";
+import { useReadingLang } from "@/components/chapter/lang";
+import { LangScope } from "@/components/chapter/LangScope";
 import { ChapterTutor } from "@/components/tutor/TutorPanel";
 import { getRichChapter } from "@/lib/chapters";
 import { findChapter } from "@/lib/curriculum";
@@ -15,6 +17,7 @@ export default function ChapterHomePage() {
   const classLevel = Number(params.classLevel);
   const subject = decodeURIComponent(params.subject);
   const number = Number(params.number);
+  const [lang, setLang] = useReadingLang();
   const chapter = findChapter(classLevel, subject, number);
   const pack = chapter ? getPack(chapter.topicId) : undefined;
 
@@ -34,8 +37,21 @@ export default function ChapterHomePage() {
     return <main className="mx-auto max-w-3xl px-4 py-8">This chapter is not in the list. Open Books and choose again.</main>;
   }
 
-  const rich = getRichChapter(pack.id);
-  if (rich) return <ChapterReader chapter={chapter} rich={rich} pack={pack} aside={<ChapterTutor topicId={pack.id} />} />;
+  const rich = getRichChapter(pack.id, lang);
+  if (rich) {
+    return (
+      <LangScope lang={lang}>
+        <ChapterReader
+          chapter={chapter}
+          rich={rich}
+          pack={pack}
+          lang={lang}
+          onLang={setLang}
+          aside={<ChapterTutor topicId={pack.id} />}
+        />
+      </LangScope>
+    );
+  }
 
   const status = chapterStatus(chapter.classLevel, chapter.subject, chapter.number);
   const senior = chapter.classLevel >= 11;

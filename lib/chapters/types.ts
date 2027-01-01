@@ -1,3 +1,5 @@
+export type Lang = "en" | "hi";
+
 /**
  * Content for a full chapter reader. This folder holds words and numbers only;
  * the look lives in components/chapter.
@@ -47,6 +49,9 @@ export type Section = {
 export type RichChapter = {
   /** Same id as the chapter's TopicPack, so tests and progress line up. */
   id: string;
+  /** Chapter and subject names, when they differ from lib/curriculum.ts. */
+  name?: string;
+  subjectName?: string;
   tagline: string;
   hero: string;
   sections: Section[];

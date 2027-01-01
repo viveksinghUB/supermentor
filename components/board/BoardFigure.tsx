@@ -67,7 +67,8 @@ export function BoardFigure({ children, drawKey, paused, onDone }: Props) {
       const now = Number(animations[0]?.currentTime ?? 0);
       const index = Math.min(strokes.length - 1, Math.floor(now / slot));
       const current = strokes[index];
-      if (box && pen.current && current) {
+      // A diagram can swap a shape while it is being drawn, and a removed shape cannot be measured.
+      if (box && pen.current && current?.shape.isConnected) {
         const t = Math.min(1, (now - index * slot) / (slot * 0.75));
         const matrix = current.shape.getScreenCTM();
         const bounds = current.shape.getBBox();
